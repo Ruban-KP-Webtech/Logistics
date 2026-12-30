@@ -1,0 +1,72 @@
+// Masters → Custom Report
+$primary: rgb(var(--primary-rgb, 1, 104, 221));
+$primary-soft: rgba(var(--primary-rgb, 1, 104, 221), .08);
+$line: var(--default-border, #e6eaf2);
+
+// toolbar
+.rb-daterow { display: flex; align-items: center; gap: 6px;
+  .rb-datefield { flex: 1; min-width: 110px; }
+  input { flex: 1; min-width: 128px; }
+}
+.rb-empty-icon { font-size: 44px; color: $primary; opacity: .5; }
+
+// set-up card
+.rb-setup-head { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; padding-top: 10px; padding-bottom: 10px; }
+.rb-pills .nav-link { padding: 6px 14px; font-size: 13px; border-radius: 6px; color: #5b6475;
+  &.active { background: $primary; color: #fff; .badge { background: rgba(255, 255, 255, .25) !important; color: #fff !important; } }
+}
+
+// columns grid (3–4 per row, not one long list)
+.rb-colgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 330px; overflow-y: auto; padding: 2px; }
+.rb-col { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px; border: 1px solid $line; border-radius: 6px; cursor: pointer;
+  font-size: 12.5px; background: #fff; transition: border-color .12s, background .12s;
+  .form-check-input { margin: 0; flex-shrink: 0; }
+  &:hover { border-color: rgba(var(--primary-rgb, 1, 104, 221), .45); }
+  &.on { border-color: $primary; background: $primary-soft; }
+}
+.rb-col-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-type { font-size: 9px; letter-spacing: .3px; padding: 1px 5px; border-radius: 4px; background: #eef1f6; color: #7b8496; flex-shrink: 0;
+  &.num { background: rgba(22, 163, 74, .12); color: #15803d; }
+  &.dt  { background: rgba(234, 88, 12, .12); color: #c2410c; }
+}
+
+// order list
+.rb-order-box { border: 1px solid $line; border-radius: 8px; max-height: 380px; overflow-y: auto; }
+.rb-sub-title { position: sticky; top: 0; background: #f7f8fb; padding: 8px 12px; font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+  color: #6b7385; border-bottom: 1px solid $line; z-index: 1; }
+.rb-order { display: flex; align-items: center; gap: 4px; padding: 5px 8px 5px 4px; border-bottom: 1px solid $line; font-size: 12.5px;
+  &:last-child { border-bottom: 0; } &:hover { background: #fafbfd; } }
+.rb-n { width: 24px; text-align: center; color: #9aa2b1; font-size: 11px; flex-shrink: 0; }
+.rb-ico { border: 0; background: transparent; width: 26px; height: 26px; border-radius: 50%; color: #6b7385; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  &:hover:not(:disabled) { background: #eef1f6; color: #1f2937; } &:disabled { opacity: .3; }
+  &.del:hover { background: rgba(220, 38, 38, .1); color: #dc2626; }
+}
+
+// filters
+.rb-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; max-width: 980px; }
+.rb-where { width: 46px; font-size: 12px; color: #6b7385; text-align: right; flex-shrink: 0; }
+.rb-f-field { flex: 1.4; min-width: 0; } .rb-f-op { flex: 1; min-width: 0; } .rb-f-val { flex: 1.2; min-width: 0; }
+
+// group chips
+.rb-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid $line; border-radius: 20px; cursor: pointer; font-size: 12.5px; margin: 0;
+  .form-check-input { margin: 0; } &.on { border-color: $primary; background: $primary-soft; } }
+
+// results
+.rb-kpis { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-bottom: 1px solid $line; background: #fafbfd; }
+.rb-kpi { padding: 8px 16px; border-radius: 8px; background: #fff; border: 1px solid $line; min-width: 130px; }
+.rb-kpi-l { font-size: 11px; color: #7b8496; text-transform: uppercase; }
+.rb-kpi-v { font-size: 17px; font-weight: 700; color: #1f2937; }
+.rb-scroll { max-height: 620px; overflow: auto; }
+.rb-table {
+  thead th { position: sticky; top: 0; z-index: 1; background: #f3f6fb; color: #4b5565; font-size: 11.5px; text-transform: uppercase;
+    font-weight: 600; border-bottom: 1px solid $line; padding: 10px 12px; white-space: nowrap; }
+  td { padding: 8px 12px; font-size: 12.8px; border-color: $line; }
+}
+.rb-num { width: 48px; color: #9aa2b1; text-align: right; }
+.rb-sort { cursor: pointer; user-select: none; &:hover { color: $primary; } &.sorted { color: $primary; } }
+.rb-sort-i { opacity: .35; font-size: 12px; }
+.rb-cell { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.rb-total td { font-weight: 700; background: #eef3fb !important; border-top: 2px solid rgba(var(--primary-rgb, 1, 104, 221), .35); }
+.rb-group td { background: #fff; }
+.rb-sub { font-size: 12px; background: #fafbfd; th { font-size: 10.5px; background: #f1f3f8; position: static; } td { padding: 5px 12px; } }

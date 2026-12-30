@@ -1,0 +1,17 @@
+// Export → Contract
+#contractModal .form-label { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.ct-lines { max-height: 46vh; overflow: auto; }
+.ct-lines td, .ct-lines th { padding: 4px 6px; font-size: 12.5px; white-space: nowrap; }
+.ct-lines input[type=number] { min-width: 90px; }
+#contractDeleteModal, #ctQuickModal { z-index: 1065; }
+
+#ctQuickModal .modal-content {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+}
+
+
+#contractModal .modal-dialog {
+  max-width: min(1600px, 96vw);
+}

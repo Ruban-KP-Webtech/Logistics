@@ -1,0 +1,49 @@
+.bl-sec-head {
+  background: var(--primary-color, #0d6efd);
+  color: #fff;
+  font-weight: 600;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.bl-sec-body { border: 1px solid var(--default-border, #dee2e6); border-top: 0; border-radius: 0 0 0.35rem 0.35rem; padding: 14px; margin-bottom: 14px; }
+
+.bl-status-dd { position: relative; }
+.bl-status-panel {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+  background: var(--custom-white, #fff); border: 1px solid var(--default-border, #dee2e6); border-radius: 0.4rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12); padding: 4px 0;
+}
+.bl-status-panel label { display: flex; gap: 8px; align-items: center; padding: 6px 12px; margin: 0; cursor: pointer; }
+.bl-status-panel label:hover { background: rgba(0, 0, 0, 0.04); }
+
+.bl-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.bl-sort i { opacity: 0.5; }
+.bl-sort.on i { opacity: 1; }
+
+.bl-items td { padding: 3px 4px; }
+.bl-items input, .bl-items select { min-width: 10px; }
+.bl-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+#billModal .modal-dialog { max-width: min(1300px, 96vw); }
+#billCancelModal { z-index: 1065; }
+#billCancelModal .modal-content { box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45); }
+
+// Bill Details — labels as on the old screen (BILL FROM, NAME, ADDRESS …)
+.bl-form .form-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 3px; }
+.bl-form .form-check-label { font-size: 12px; }
+
+// INVOICE DETAILS → BOOKING RATES / BILL ITEMS
+.bl-sub { border: 1px solid var(--default-border, #dee2e6); border-radius: 0.35rem; margin-bottom: 14px; }
+.bl-sub-head {
+  background: var(--primary-color, #0d6efd); color: #fff; font-weight: 600; font-size: 12.5px;
+  padding: 6px 12px; border-radius: 0.35rem 0.35rem 0 0; opacity: 0.92;
+}
+.bl-sub-body { padding: 10px; transition: background 0.15s, outline-color 0.15s; outline: 2px dashed transparent; outline-offset: -4px; }
+.bl-sub-body.bl-drop { background: rgba(13, 110, 253, 0.05); outline-color: var(--primary-color, #0d6efd); }
+tr.bl-grab { cursor: grab; }
+tr.bl-grab:active { cursor: grabbing; }
+
+
+.egrer {
+    cursor: not-allowed;
+}

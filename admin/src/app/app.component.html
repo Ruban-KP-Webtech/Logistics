@@ -1,0 +1,19 @@
+
+
+<app-custom-toastr></app-custom-toastr>
+
+<div class="page">
+<app-header *ngIf="shouldShowHeader"></app-header>
+<app-sidebar *ngIf="shouldShowSidebar"></app-sidebar>
+<router-outlet></router-outlet>
+<app-footer *ngIf="shouldShowFooter"></app-footer>
+</div>
+
+<!-- tip: collapse the sidebar to see wide tables in full -->
+<div class="sidebar-tip shadow" *ngIf="showSidebarTip" role="status">
+  <i class="ri-lightbulb-flash-line sidebar-tip-icon"></i>
+  <div class="sidebar-tip-text">Tip: close the sidebar to see the full width of the tables.</div>
+  <button type="button" class="btn btn-sm btn-primary rounded-pill" (click)="closeSidebarNow()"><i class="ri-menu-fold-line me-1"></i>Close sidebar</button>
+  <button type="button" class="btn btn-sm btn-light rounded-pill" (click)="hideSidebarTip(true)" title="Don't show this tip again">Don't show again</button>
+  <button type="button" class="btn btn-icon btn-sm btn-light rounded-pill" (click)="hideSidebarTip()" title="Hide for now"><i class="ri-close-line"></i></button>
+</div>

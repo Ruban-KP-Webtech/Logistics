@@ -1,0 +1,105 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <!-- Page Header -->
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Company Master</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Companies</li>
+        </ol></nav>
+      </div>
+    </div>
+
+    <div class="card custom-card">
+      <!-- filters -->
+      <div class="card-header d-flex flex-wrap gap-2 align-items-end justify-content-between">
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+          <div style="min-width:260px"><label class="form-label mb-1">Search</label>
+            <input class="form-control form-control-sm" placeholder="Company, code, city, GSTIN or VAT No" [(ngModel)]="config.search" (keyup)="search()"></div>
+          <div style="min-width:200px"><label class="form-label mb-1">Company Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.type" (change)="search()">
+              <option value="">All types</option>
+              <option *ngFor="let t of types" [value]="t.key">{{ t.label }}</option>
+            </select></div>
+          <label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="config.includeInactive" (change)="search()"><span class="form-check-label">Show inactive</span></label>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-warning-light" type="button" (click)="clear()">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-success" type="button" (click)="add()"><i class="ri-add-line me-1 align-middle"></i>Add Company</button>
+        </div>
+      </div>
+
+      <!-- table -->
+      <div class="card-body p-0">
+        <div class="p-3">
+          <label style="font-weight: normal; white-space: nowrap;"> Show
+            <select [(ngModel)]="config.limit" (ngModelChange)="config.currentPage = 1; load(false)" style="width:auto; display:inline-block" class="form-select form-select-sm">
+              <option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option>
+            </select> entries
+          </label>
+        </div>
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th width="50">#</th><th>Company</th><th>Type</th><th>Branches (City)</th><th>GSTIN / VAT No</th><th>Contact</th><th>Status</th><th width="110">Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let c of companies; let i = index">
+                  <td>{{ (config.currentPage - 1) * config.limit + i + 1 }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ c.companyName }}</div>
+                    <small class="text-muted" *ngIf="c.companyCode">{{ c.companyCode }}</small>
+                  </td>
+                  <td class="text-wrap" style="max-width:260px">
+                    <span class="badge bg-primary-transparent me-1 mb-1" *ngFor="let t of c.companyTypes">{{ typeLabel(t) }}</span>
+                  </td>
+                  <td class="text-wrap" style="max-width:240px">{{ cities(c) }} <span class="badge bg-light text-muted ms-1" *ngIf="c.branches.length > 1">{{ c.branches.length }}</span></td>
+                  <td>
+                    <span class="badge bg-info-transparent me-1" *ngIf="c.companyCategory === 'OVERSEAS'">Overseas</span>
+                    {{ (c.companyCategory === 'OVERSEAS' ? defaultBranch(c).vatNo : defaultBranch(c).gstin) || '-' }}</td>
+                  <td>{{ defaultBranch(c).contactPerson || '-' }}<div class="text-muted fs-12" *ngIf="defaultBranch(c).phone">{{ defaultBranch(c).phone }}</div></td>
+                  <td>
+                    <span class="badge bg-success-transparent" *ngIf="c.isActive">Active</span>
+                    <span class="badge bg-danger-transparent" *ngIf="!c.isActive">Inactive</span>
+                  </td>
+                  <td>
+                    <button class="btn btn-icon btn-sm btn-success-transparent rounded-pill me-1" type="button" title="Edit" (click)="edit(c)"><i class="ri-edit-line"></i></button>
+                    <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" title="Delete" (click)="askDelete(c)"><i class="ri-delete-bin-line"></i></button>
+                  </td>
+                </tr>
+                <tr *ngIf="!companies.length"><td colspan="8" class="text-center text-muted py-4">No companies yet — click <b>Add Company</b></td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-footer d-flex align-items-center">
+        <div>Showing {{ companies.length }} of {{ config.totalItems }}</div>
+        <nav class="ms-auto pagination-style-4"><ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="config.currentPage === 1"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage - 1)">Prev</a></li>
+          <li class="page-item" *ngFor="let p of pages" [class.active]="p === config.currentPage"><a class="page-link" href="javascript:void(0)" (click)="go(p)">{{ p }}</a></li>
+          <li class="page-item" [class.disabled]="config.currentPage === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage + 1)">Next</a></li>
+        </ul></nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-company-form (saved)="onSaved()"></app-company-form>
+
+<!-- Delete confirm -->
+<div class="modal fade" id="coDeleteModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content p-4">
+      <h5 class="mb-2">Delete company?</h5>
+      <p class="text-muted mb-3"><b>{{ deleteTarget?.companyName }}</b> moves to the Recycle Bin. Bookings that already use it keep the name.</p>
+      <div><button class="btn btn-sm btn-outline-secondary m-1" type="button" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-sm btn-danger m-1" type="button" (click)="confirmDelete()">Delete</button></div>
+    </div>
+  </div>
+</div>

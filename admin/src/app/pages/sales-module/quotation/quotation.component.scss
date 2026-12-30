@@ -1,0 +1,58 @@
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link  {
+    background-color : var(--primary-color) !important;
+}
+
+.fyjyj {
+    background-color : var(--primary-color) !important;
+    margin-left: 5px;
+}
+
+/* Stacked modal (Add Option / Call Activity opening over Lead modal) */
+#chargeTypeModal  .modal-content,
+#containerSplitModal .modal-content,
+#containerModal .modal-content,
+#addMasterModal .modal-content,
+#versionModal .modal-content,
+#versionItemModal .modal-content,
+#contractRatesModal .modal-content,
+#callActivityModal .modal-content {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+}
+
+/* keep the top modal above the lead modal's backdrop */
+#chargeTypeModal ,
+#containerModal,
+#addMasterModal,
+#versionItemModal,
+#versionModal,
+#containerSplitModal,
+#callActivityModal {
+  z-index: 1065;
+}
+
+
+#companyFormModal .modal-dialog {
+  max-width: min(1500px, 96vw);
+}
+
+
+
+.egrer {
+    cursor: not-allowed;
+}
+
+
+.input-group .select2-container { flex: 1 1 auto; width: 1% !important; }
+
+// Liner / Overseas Agent / Party Ref pickers: same height as the other inputs in the quotation popup
+:host ::ng-deep #quotationModal app-company-picker .input-group-sm > .form-control,
+:host ::ng-deep #quotationModal app-company-picker .input-group-sm > .btn { padding-top: .375rem; padding-bottom: .375rem; font-size: inherit; }
+
+#versionModal .modal-dialog {
+  max-width: min(1500px, 96vw);
+}
+
+/* Get Rates From Contract opens over the version popup */
+#contractRatesModal { z-index: 1075; }

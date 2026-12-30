@@ -1,0 +1,914 @@
+<!-- Loader -->
+<div id="loader" *ngIf="isLoading">
+  <img src="assets/media/loader.svg" alt="Loading...">
+</div>
+
+<!-- Main Content -->
+<div *ngIf="!isLoading" class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="row">
+      <div class="card custom-card">
+
+        <div class="card-header justify-content-between list-head">
+          <div class="card-title">Lead Company Listing</div>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Company name" title="Company name" [(ngModel)]="config.companyName" (keyup)="loadLeads(false)">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#listFilters_leads" aria-expanded="false" title="More filters"><i class="ri-filter-3-line me-1 align-middle"></i>Filters</button>
+            <button (click)="openLead()" class="btn btn-sm btn-success-light">
+              Add <i class="ri-add-line ms-1 align-middle"></i>
+            </button>
+            <button (click)="loadLeads(true)" class="btn btn-sm btn-primary-light">
+              Search <i class="ri-search-line ms-1 align-middle"></i>
+            </button>
+            <button (click)="clearFilters()" class="btn btn-sm btn-warning-light">
+              Clear <i class="ri-close-circle-line ms-1 align-middle"></i>
+            </button>
+            <button class="btn btn-sm btn-danger-light"
+                    [disabled]="!selectedIds.size" (click)="openDeleteSelected()">
+              Delete Selected ({{ selectedIds.size }}) <i class="ri-delete-bin-line ms-1 align-middle"></i>
+            </button>
+            <button (click)="exportExcel()" class="btn btn-sm btn-success-light">
+  Export Excel
+  <span *ngIf="selectedIds.size"> ({{ selectedIds.size }})</span>
+  <i class="ri-file-excel-2-line ms-1 align-middle"></i>
+</button>
+          
+          </div>
+        </div>
+
+        <!-- ===== Filters ===== -->
+        <div class="card-body border-bottom collapse list-filters" id="listFilters_leads">
+          <div class="row g-3">
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Sales Contact</label>
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="config.salesContact" (keyup)="loadLeads(false)">
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Domestic/Overseas</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.domesticOverseas" (change)="loadLeads(false)">
+                <option value="">---SELECT---</option>
+                <option value="DOMESTIC">Domestic</option>
+                <option value="OVERSEAS">Overseas</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Country</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.country" (change)="loadLeads(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let c of countries" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Prospect</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.prospect" (change)="loadLeads(false)">
+                <option value="">---SELECT---</option>
+                <option value="HOT">Hot</option>
+                <option value="WARM">Warm</option>
+                <option value="COLD">Cold</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Created Date From</label>
+              <input type="date" class="form-control form-control-sm"
+                     [(ngModel)]="config.dateFrom" (change)="loadLeads(false)">
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Created Date To</label>
+              <input type="date" class="form-control form-control-sm"
+                     [(ngModel)]="config.dateTo" (change)="loadLeads(false)">
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Lead Source</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.leadSource" (change)="loadLeads(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let s of leadSources" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Status</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.status" (change)="loadLeads(false)">
+                <option value="null">---SELECT---</option>
+                <option value="1"> Open </option>
+                <option value="0"> Closed </option>
+                <option value="3"> Enq_converted  </option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Cargo Type</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.cargoType" (change)="loadLeads(false)">
+                <option value="">Select</option>
+                <option *ngFor="let c of cargoTypes" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Service Type</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.serviceType" (change)="loadLeads(false)">
+                <option value="">Select</option>
+                <option *ngFor="let s of serviceTypes" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Template</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.template" (change)="loadLeads(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let t of templates" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Action buttons -->
+          
+        </div>
+
+        <!-- ===== Table ===== -->
+        <div class="card-body p-0">
+          <div class="table-responsive">
+
+            <div class="row" style="width: 80%">
+              <div style="padding: 15px 12px;" class="dataTables_length">
+                <label style="font-weight: normal; text-align: left; white-space: nowrap;"> Show
+                  <select [(ngModel)]="config.limit" (change)="loadLeads(false)"
+                          style="width: auto; display: inline-block;"
+                          class="form-select form-select-sm">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select> entries
+                </label>
+              </div>
+            </div>
+
+            <table class="table text-nowrap">
+              <thead class="table-primary">
+                <tr>
+                  <th width="40">
+                    <input class="hdsaegr" type="checkbox"
+                           [checked]="isAllSelected()" (change)="toggleAll($event)"/>
+                  </th>
+                  <th width="10">S.No</th>
+                  <th>Company Name</th>
+                  <!-- <th>City</th> -->
+                  <th>Prospect</th>
+                  <th>Sales Contact</th>
+                  <th>Created Date</th>
+                  <th>Next Followup Date</th>
+                  <th>Lead Source</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let x of leads; let i = index">
+                  <td>
+                    <input class="hdsaegr" type="checkbox"
+                           [checked]="selectedIds.has(x.id)" (change)="toggleOne(x.id, $event)" />
+                  </td>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ x.companyName }}</td>
+                  <!-- <td>{{ x.city }}</td> -->
+                  <td>{{ x.prospect }}</td>
+                  <td>{{ x.salesContact }}</td>
+                  <td>{{ x.createdAt | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ x.nextFollowupDate | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ x.leadSource }}</td>
+                  <td>
+                    <span *ngIf="x.status == 1" class="badge bg-success-transparent">Open</span>
+                    <span *ngIf="x.status == 0" class="badge bg-danger-transparent">Closed</span>
+                    <span *ngIf="x.status == 3" class="badge bg-info-transparent">Enq_Converted</span>
+
+                    <!-- <span *ngIf="x.status == 0" class="badge bg-danger-transparent">InActive</span>
+                    <span *ngIf="x.status == 1" class="badge bg-success-transparent">Active</span> -->
+                  </td>
+                  <td>
+                    <div class="hstack justify-content-center gap-2 fs-15">
+<button (click)="openConvert(x)" type="button"
+        class="btn btn-icon btn-sm btn-info-transparent rounded-pill" title="Convert to Enquiry">
+  <i class="ri-exchange-line"></i>
+</button>
+
+                      <button (click)="editLead(x)" type="button"
+                              class="btn btn-icon btn-sm btn-success-transparent rounded-pill" title="Edit">
+                        <i class="ri-edit-line"></i>
+                      </button>
+                      <button (click)="deleteLead(x.id)" type="button"
+                              class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" title="Delete">
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!leads.length">
+                  <td colspan="13" class="text-muted">No records found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== Footer / Pagination ===== -->
+        <div class="card-footer">
+          <div class="d-flex align-items-center">
+            <div> Showing {{ leads.length }} Entries of {{ config.totalItems }}
+              <i class="bi bi-arrow-right ms-2 fw-semibold"></i>
+            </div>
+            <div class="ms-auto">
+              <nav aria-label="Page navigation" class="pagination-style-4">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="config.currentPage === 1">
+                    <a class="page-link" href="javascript:void(0);"
+                       (click)="pageChanged(config.currentPage - 1)">Prev</a>
+                  </li>
+                  <li *ngFor="let page of getPages()" class="page-item"
+                      [class.active]="page === config.currentPage">
+                    <a class="page-link" href="javascript:void(0);" (click)="pageChanged(page)">{{ page }}</a>
+                  </li>
+                  <li class="page-item" [class.disabled]="config.currentPage === getTotalPages()">
+                    <a class="page-link" href="javascript:void(0);"
+                       (click)="pageChanged(config.currentPage + 1)">Next</a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<app-company-form (saved)="onCompanySaved($event)"></app-company-form>
+
+
+<!-- ============================================================ -->
+<!-- LEAD DETAIL MODAL (fullscreen, like LEADCOMPANY DETAILS)     -->
+<!-- ============================================================ -->
+<div class="modal fade" id="leadModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content modal-content-demo">
+
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">Lead Company Details</h6>
+        <button type="button" class="btn-close" aria-label="Close" data-bs-dismiss="modal" (click)="closeLead()"></button>
+      </div>
+
+      <div class="modal-body text-start" [formGroup]="lead">
+
+        <!-- ===== Top lead fields (like the image) ===== -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <label class="form-label">Company Name <span class="text-danger">*</span></label>
+            <!-- type-ahead from Company Master; a new prospect can still be typed in -->
+
+                                          
+
+            <app-company-picker formControlName="companyName" [companies]="companies"
+  placeholder="Type to search Company Master or enter a new name"
+  (picked)="onCompanyPicked($event)"
+  (add)="openCompanyForm($event)"></app-company-picker>
+
+  
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Cargo Type</label>
+              <div class="input-group">
+
+            <select formControlName="cargoType" class="form-select">
+              <option value="null">---SELECT---</option>
+              <option *ngFor="let c of cargoTypes" [value]="c">{{ c }}</option>
+            </select>
+                  <button type="button" class="btn btn-success"
+            (click)="addMasterOption('CARGO_TYPE', 'Cargo Type')">
+      <i class="ri-add-circle-line"></i>
+    </button>
+              </div>
+          </div>
+
+
+
+<div class="col-md-4">
+  <label class="form-label">Service Type</label>
+  <div class="input-group">
+    <select #serviceSelect multiple class="form-select flex-grow-1">
+      <option *ngFor="let s of serviceTypes" [value]="s">{{ s }}</option>
+    </select>
+    <button type="button" class="btn btn-success" (click)="addMasterOption('SERVICE_TYPE', 'Service Type')">
+      <i class="ri-add-circle-line"></i>
+    </button>
+  </div>
+</div>
+
+
+
+          <div class="col-md-2">
+            <label class="form-label">Prospect</label>
+            <select formControlName="prospect" class="form-select">
+              <option value="null">---SELECT---</option>
+              <option value="HOT">Hot</option>
+              <option value="WARM">Warm</option>
+              <option value="COLD">Cold</option>
+            </select>
+          </div>
+
+<!-- 
+<div class="col-md-3">
+  <label class="form-label">Service Type</label>
+  <div class="input-group">
+    <div class="dropdown flex-grow-1">
+      <button class="form-select text-start" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+        <span *ngIf="lead.value.serviceType?.length">{{ lead.value.serviceType.join(', ') }}</span>
+        <span *ngIf="!lead.value.serviceType?.length" class="text-muted">---SELECT---</span>
+      </button>
+      <div class="dropdown-menu p-2" style="max-height:220px; overflow:auto; min-width:240px;">
+        <div class="form-check" *ngFor="let s of serviceTypes">
+          <input class="form-check-input" type="checkbox" [id]="'svc_'+s"
+                 [checked]="isMultiSelected('serviceType', s)" (change)="toggleMulti('serviceType', s)">
+          <label class="form-check-label" [for]="'svc_'+s">{{ s }}</label>
+        </div>
+        <div *ngIf="!serviceTypes.length" class="text-muted small">No options — use +</div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-success" (click)="addMasterOption('SERVICE_TYPE', 'Service Type')">
+      <i class="ri-add-circle-line"></i>
+    </button>
+  </div>
+</div> -->
+
+
+
+          <div class="col-md-3">
+            <label class="form-label">Website</label>
+            <input type="text" formControlName="website" class="form-control" placeholder="Enter Website">
+          </div>
+
+
+          <div class="col-md-3">
+  <label class="form-label">Lead Source</label>
+  <div class="input-group">
+    <select formControlName="leadSource" class="form-select">
+      <option value="null">---SELECT---</option>
+      <option *ngFor="let s of leadSources" [value]="s">{{ s }}</option>
+    </select>
+    <button type="button" class="btn btn-success"
+            (click)="addMasterOption('LEAD_SOURCE', 'Lead Source')">
+      <i class="ri-add-circle-line"></i>
+    </button>
+  </div>
+</div>
+
+          <!-- <div class="col-md-3">
+            <label class="form-label">Lead Source</label>
+            <select formControlName="leadSource" class="form-select">
+              <option value="">---SELECT---</option>
+              <option *ngFor="let s of leadSources" [value]="s">{{ s }}</option>
+            </select>
+          </div> -->
+
+
+
+          <div class="col-md-5">
+  <label class="form-label">Applicable To</label>
+  <select #applicableSelect multiple class="form-select">
+    <option *ngFor="let a of applicableToOptions" [value]="a">{{ a }}</option>
+  </select>
+</div>
+
+
+<!-- <div class="col-md-3">
+  <label class="form-label">Applicable To</label>
+  <div class="dropdown">
+    <button class="form-select text-start" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+      <span *ngIf="lead.value.applicableTo?.length">{{ lead.value.applicableTo.join(', ') }}</span>
+      <span *ngIf="!lead.value.applicableTo?.length" class="text-muted">---SELECT---</span>
+    </button>
+    <div class="dropdown-menu p-2" style="min-width:240px;">
+      <div class="form-check" *ngFor="let a of applicableToOptions">
+        <input class="form-check-input" type="checkbox" [id]="'appl_'+a"
+               [checked]="isMultiSelected('applicableTo', a)" (change)="toggleMulti('applicableTo', a)">
+        <label class="form-check-label" [for]="'appl_'+a">{{ a }}</label>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+          <div class="col-md-2">
+                <label class="form-label">Sales Contact</label>
+                            <div class="input-group">
+
+                <select formControlName="salesContact" class="form-select">
+                    <option value="null">---SELECT---</option>
+                    <option *ngFor="let s of salesContacts" [value]="s">{{ s }}</option>
+                </select>
+                
+                <!-- <button type="button" class="btn btn-success"
+            (click)="addMasterOption('SALES_CONTACT', 'Sales Contact')">
+      <i class="ri-add-circle-line"></i>
+    </button> -->
+              </div>
+
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select formControlName="status" class="form-select">
+              <option value="1">Open</option>
+              <option value="0">Closed</option>
+            </select>
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Company Profile</label>
+            <textarea formControlName="companyProfile" class="form-control" rows="3"
+                      placeholder="Enter Company Profile"></textarea>
+          </div>
+        </div>
+
+        <!-- ===== Tabs ===== -->
+        <ul class="nav nav-pills mb-0 gap-2" id="leadTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light active" id="main-tab" data-bs-toggle="tab"
+                    data-bs-target="#main-tab-pane" type="button" role="tab"
+                    aria-controls="main-tab-pane" aria-selected="true">Main</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light" id="progress-tab" data-bs-toggle="tab"
+                    data-bs-target="#progress-tab-pane" type="button" role="tab"
+                    aria-controls="progress-tab-pane" aria-selected="false" tabindex="-1">Progress Updates</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light" id="attachments-tab" data-bs-toggle="tab"
+                    data-bs-target="#attachments-tab-pane" type="button" role="tab"
+                    aria-controls="attachments-tab-pane" aria-selected="false" tabindex="-1">Attachments</button>
+          </li>
+        </ul>
+
+        <div class="tab-content border rounded-bottom" id="lead-tabs-content">
+
+          <!-- ===== TAB 1: MAIN (Address + Contacts) ===== -->
+          <div class="tab-pane mt-3 p-0 border-0 active show" id="main-tab-pane" role="tabpanel"
+               aria-labelledby="main-tab" tabindex="0">
+
+            <div class="card-header fyjyj text-white py-1">
+              <div class="card-title text-white fs-13 text-uppercase m-2">Address Details</div>
+            </div>
+
+            <div class="p-3 border-bottom">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Address</label>
+                  <textarea formControlName="address" class="form-control" rows="4"
+                            placeholder="Enter Address"></textarea>
+                </div>
+
+
+              <div class="col-md-8">
+
+                <div class="row">
+
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">City</label>
+                    <input type="text" formControlName="city" class="form-control" placeholder="Enter City">
+                  </div>
+                  </div>
+
+
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">State</label>
+                    <input type="text" formControlName="state" class="form-control" placeholder="Enter State">
+                  </div>
+                </div>
+
+                                <div class="col-md-6">
+                    <label class="form-label">Country</label>
+                    <select formControlName="country" class="form-select">
+                      <option value="null" disabled  selected>---SELECT---</option>
+                      <option *ngFor="let c of countries" [value]="c">{{ c }}</option>
+                    </select>
+                  </div>
+
+
+                 <div class="col-md-6">
+                    <label class="form-label">Pin Code</label>
+                    <input type="text" formControlName="pinCode" class="form-control" placeholder="Enter Pin Code">
+                  </div>
+                </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="card-header fyjyj text-white py-1">
+              <div class="card-title text-white fs-13 text-uppercase m-2">Contact</div>
+            </div>
+
+            <div class="p-3">
+              <button class="btn btn-sm btn-success mb-2" (click)="addContact()">
+                <i class="ri-add-circle-line me-1 align-middle"></i>ADD
+              </button>
+
+              <div class="table-responsive">
+                <table class="table text-nowrap align-middle">
+                  <thead class="table-primary">
+                    <tr>
+                      <th > Name</th>
+                      <th >Designation</th>
+                      <th  >Phone</th>
+                      <th width="250">Email</th>
+                      <!-- <th>Teams ID</th> -->
+                      <th class="text-center">Key Person</th>
+                      <th >Delete</th>
+
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let c of contacts; let i = index">
+                      <td>
+                        <input type="text" class="form-control form-control-sm" placeholder="Name"
+                               [(ngModel)]="c.name" [ngModelOptions]="{standalone: true}">
+                      </td>
+                      <td>
+                        <input type="text" class="form-control form-control-sm" placeholder="Designation"
+                               [(ngModel)]="c.designation" [ngModelOptions]="{standalone: true}">
+                      </td>
+
+
+                      <td>
+  <input type="tel" #phoneInput class="form-control form-control-sm"
+         [attr.data-idx]="i" [value]="c.phone" placeholder="81234 56789">
+</td>
+
+
+                       <!-- <td>
+                        <div class="input-group input-group-sm" style="min-width: 210px;">
+                          <select class="form-select flex-grow-0" style="max-width: 95px;"
+                             [(ngModel)]="c.countryCode" [ngModelOptions]="{standalone: true}">
+                             <option *ngFor="let d of dialCodes" [value]="d.code">{{ d.flag }} {{ d.code }}</option>
+                          </select>
+                          <input type="text" class="form-control" placeholder="81234 56789"
+                          [(ngModel)]="c.phone" [ngModelOptions]="{standalone: true}">
+                        </div>
+                       </td> -->
+
+
+                        <!-- <div class="input-group input-group-sm">
+                          <span class="input-group-text">+91</span>
+                          <input type="text" class="form-control" placeholder="81234 56789"
+                                 [(ngModel)]="c.phone" [ngModelOptions]="{standalone: true}">
+                        </div> -->
+                
+                      <td>
+                        <input type="email" class="form-control form-control-sm" placeholder="Email"
+                               [(ngModel)]="c.email" [ngModelOptions]="{standalone: true}">
+                      </td>
+                      <!-- <td>
+                        <input type="text" class="form-control form-control-sm" placeholder="Teams ID"
+                               [(ngModel)]="c.teamsId" [ngModelOptions]="{standalone: true}">
+                      </td> -->
+                      <td class="text-center">
+                        <input type="checkbox" class="form-check-input"
+                               [(ngModel)]="c.keyPerson" [ngModelOptions]="{standalone: true}">
+                      </td>
+                      <td>
+                        <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" (click)="removeContact(i)" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="!contacts.length">
+                      <td colspan="8" class="text-muted">No contacts added</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== TAB 2: PROGRESS UPDATES ===== -->
+          <div class="tab-pane p-3 border-0" id="progress-tab-pane" role="tabpanel"
+               aria-labelledby="progress-tab" tabindex="0">
+
+            <div class="table-responsive">
+              <table class="table text-nowrap">
+                <thead class="table-primary">
+                  <tr>
+                    <th>Follow Type</th>
+                    <th>Call Date</th>
+                    <th>Created By</th>
+                    <th>Followup Date</th>
+                    <th>In Time</th>
+                    <th>Out Time</th>
+                    <th>Remarks</th>
+                    <th>View</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let u of progressUpdates">
+                    <td>{{ u.followType }}</td>
+                    <td>{{ u.visitDate | date:'dd-MM-yyyy' }}</td>
+                    <td>{{ u.createdBy }}</td>
+                    <td>{{ u.nextFollowupDate | date:'dd-MM-yyyy' }}</td>
+                    <td>{{ u.inTime }}</td>
+                    <td>{{ u.outTime }}</td>
+                    <td class="text-wrap" style="max-width: 250px;">{{ u.callActivity }}</td>
+                    <td>
+                      <button (click)="openFollowUp(u)" type="button"
+                              class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" title="View">
+                        <i class="ri-eye-line"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!progressUpdates.length">
+                    <td colspan="8" class="text-muted">No records found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-end mt-2">
+              <button class="btn btn-sm btn-success" (click)="openFollowUp()">
+                <i class="ri-add-circle-line me-1 align-middle"></i>ADD
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== TAB 3: ATTACHMENTS ===== -->
+          <div class="tab-pane p-3 border-0" id="attachments-tab-pane" role="tabpanel"
+               aria-labelledby="attachments-tab" tabindex="0">
+
+            <div class="d-flex gap-2 mb-4 align-items-center">
+              <input #attachInput type="file" multiple class="form-control" (change)="onAttachmentChange($event)">
+              <button class="btn btn-primary flex-shrink-0" (click)="uploadAttachment(attachInput)"
+                      [disabled]="!pendingAttachments.length || isUploadingFiles">
+                <i class="ri-upload-2-line"></i>
+                {{ isUploadingFiles ? 'Uploading ' + uploadedCount + '/' + pendingAttachments.length : (pendingAttachments.length > 1 ? 'Upload ' + pendingAttachments.length + ' files' : 'Upload') }}
+              </button>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+              <div *ngFor="let f of attachments"
+                   class="d-flex align-items-center p-2 border bg-white rounded">
+                <div class="me-0">
+                  <span class="avatar avatar-md svg-primary text-primary">
+                    <i class="ri-file-text-line fs-4"></i>
+                  </span>
+                </div>
+                <div>
+                  <a [href]="f.path + f.filename" target="_blank">{{ f.filename }}</a>
+                </div>
+                <a class="text-info fs-14 lh-1" [href]="f.path + f.filename" target="_blank" download>
+                  <i class="ri-download-line fs-16 text-muted ms-2"></i>
+                </a>
+                <a href="javascript:void(0);" (click)="deleteAttachment(f.id)">
+                  <i class="ri-delete-bin-line fs-16 text-danger ms-2"></i>
+                </a>
+              </div>
+              <span *ngIf="!attachments.length" class="text-muted">No attachments yet.</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== Modal footer: SAVE + UPLOAD BUSINESS CARD ===== -->
+      <div class="modal-footer py-2">
+        <div *ngIf="isUploading" class="me-auto"><div class="upload"></div></div>
+        <button type="button" class="btn btn-sm btn-danger-light" data-bs-dismiss="modal" (click)="closeLead()">Close</button>
+
+
+        <a *ngIf="lead.value.businessCard" class="btn btn-sm btn-info-light"
+   [href]="lead.value.path + lead.value.businessCard" target="_blank">
+  <i class="ri-image-line me-1 align-middle"></i>VIEW CARD
+</a>
+
+
+        <button class="btn btn-sm btn-dark" (click)="businessCardInput.click()">
+          <i class="ri-upload-cloud-line me-1 align-middle"></i>UPLOAD BUSINESS CARD
+        </button>
+        <input #businessCardInput type="file" class="d-none" accept="image/*,.pdf"
+               (change)="onBusinessCardChange($event)">
+
+        <button class="btn btn-sm btn-primary" (click)="upsertLead()">
+          <i class="ri-save-line me-1 align-middle"></i>SAVE
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Call Activity Modal -->
+<div class="modal fade" id="callActivityModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header">
+        <h6 class="modal-title">Call Activity</h6>
+        <button type="button" class="btn-close" aria-label="Close" data-bs-dismiss="modal" (click)="closeFollowUp()"></button>
+      </div>
+
+      <form [formGroup]="followUp" (ngSubmit)="saveFollowUp()">
+        <div class="modal-body text-start">
+          <div class="row">
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">Follow Type <span class="text-danger">*</span></label>
+              <select formControlName="followType" class="form-select">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let t of followTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">Contact Person <span class="text-danger">*</span></label>
+              <input type="text" formControlName="contactPerson" class="form-control" placeholder="Contact Person">
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">Visit Date <span class="text-danger">*</span></label>
+              <input type="date" formControlName="visitDate" class="form-control">
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">Next Followup Date</label>
+              <input type="date" formControlName="nextFollowupDate" class="form-control">
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">In Time</label>
+              <input type="time" formControlName="inTime" class="form-control">
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label">Out Time</label>
+              <input type="time" formControlName="outTime" class="form-control">
+            </div>
+
+            <div class="mb-3 col-md-12">
+              <label class="form-label">Call Activity <span class="text-danger">*</span></label>
+              <textarea formControlName="callActivity" class="form-control" rows="4"
+                        placeholder="Call activity details..."></textarea>
+            </div>
+
+            <div class="mb-3 col-md-12">
+              <label class="form-label">Next Action</label>
+              <textarea formControlName="nextAction" class="form-control" rows="3"
+                        placeholder="Next action..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+
+            <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="closeFollowUp()">
+              <i class="ri-close-line me-1 align-middle"></i>Cancel
+            </button>
+            <button type=
+            "submit" class="btn btn-primary btn-sm">
+              <i class="ri-save-line me-1 align-middle"></i>Save
+            </button>
+
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="modaldemo1">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x"></i>
+          </button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10
+                10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <h5>Confirm Deletion</h5>
+            <p class="">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div>
+              <button (click)="cancelDelete()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmDelete()" class="btn btn-sm btn-danger m-1">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Delete Modal -->
+<div class="modal fade" id="bulkDeleteModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x"></i>
+          </button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10
+                10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <h5>Confirm Deletion</h5>
+            <p>Are you sure you want to delete {{ deleteIds.length }} selected item(s)? This action cannot be undone.</p>
+            <div>
+              <button (click)="cancelBulkDelete()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmBulkDelete()" class="btn btn-sm btn-danger m-1">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Add Master Option Modal -->
+<div class="modal fade" id="addMasterModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header">
+        <h6 class="modal-title">Add {{ masterLabel }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-start">
+        <label class="form-label">{{ masterLabel }} Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [placeholder]="'Enter ' + masterLabel"
+               [(ngModel)]="masterName" (keyup.enter)="saveMasterOption()">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-danger-light" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-primary" (click)="saveMasterOption()">
+          <i class="ri-save-line me-1 align-middle"></i>Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Convert to Enquiry Modal -->
+<div class="modal fade" id="convertModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-info">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x"></i>
+          </button>
+          <div class="text-center px-5 pb-0 svg-info">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem"
+                 viewBox="0 0 24 24" width="1.5rem" fill="#0c9cfc">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <h5>Convert to Enquiry</h5>
+            <p>Convert <strong>{{ convertLead?.companyName }}</strong> into an enquiry?
+               The company, contact and prospect details will be carried over.</p>
+            <div>
+              <button (click)="cancelConvert()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmConvert()" class="btn btn-sm btn-info m-1">Convert</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

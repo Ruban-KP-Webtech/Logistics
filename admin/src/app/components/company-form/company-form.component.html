@@ -1,0 +1,89 @@
+<!-- Company add / edit popup (Company Master page + booking "+" buttons) -->
+<div class="modal fade" id="companyFormModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">{{ co.id ? 'Edit Company' : 'Add Company' }}</h6>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+
+      <div class="modal-body text-start">
+        <div class="alert alert-danger py-2 fs-13" *ngIf="error">{{ error }}</div>
+
+        <!-- company -->
+        <div class="co-sec-head"><span>Company Details</span></div>
+        <div class="border border-top-0 rounded-bottom p-3 mb-3">
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn" [class.btn-primary]="!isOverseas" [class.btn-outline-primary]="isOverseas" (click)="setCategory('DOMESTIC')">
+                  <i class="ri-home-4-line me-1"></i>Domestic <small class="opacity-75">(GSTIN)</small></button>
+                <button type="button" class="btn" [class.btn-primary]="isOverseas" [class.btn-outline-primary]="!isOverseas" (click)="setCategory('OVERSEAS')">
+                  <i class="ri-global-line me-1"></i>Overseas <small class="opacity-75">(VAT No)</small></button>
+              </div>
+            </div>
+            <div class="col-md-6"><label class="form-label">Company Name <span class="text-danger">*</span></label>
+              <input class="form-control form-control-sm text-uppercase" [(ngModel)]="co.companyName" 
+              (ngModelChange)="onNameChange($event)" placeholder="e.g. SRI RAMA TEXTILES PVT LTD"></div>
+            <div class="col-md-2"><label class="form-label">Short Code</label>
+              <input class="form-control form-control-sm text-uppercase" [(ngModel)]="co.companyCode" maxlength="20"></div>
+            <div class="col-md-2"><label class="form-label">PAN</label>
+              <input class="form-control form-control-sm text-uppercase" [(ngModel)]="co.panNo" maxlength="10" [disabled]="isOverseas" [placeholder]="isOverseas ? 'Not for overseas' : ''"></div>
+            <div class="col-md-2 d-flex align-items-end">
+              <label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="co.isActive"><span class="form-check-label">Active</span></label></div>
+
+            <div class="col-12"><label class="form-label">Company Type <span class="text-danger">*</span>
+                <small class="text-muted ms-1">(where this company can be picked in a booking)</small></label>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="co-type-chip" *ngFor="let t of types" [class.on]="hasType(t.key)">
+                  <input type="checkbox" class="form-check-input m-0 me-1" [checked]="hasType(t.key)" (change)="toggleType(t.key)">{{ t.label }}
+                </label>
+              </div>
+            </div>
+
+            <div class="col-md-6"><label class="form-label">Website</label>
+              <input class="form-control form-control-sm" [(ngModel)]="co.website"></div>
+            <div class="col-md-6"><label class="form-label">Remarks</label>
+              <input class="form-control form-control-sm" [(ngModel)]="co.remarks"></div>
+          </div>
+        </div>
+
+        <!-- branches -->
+        <div class="co-sec-head d-flex justify-content-between align-items-center"><span>Branches <small class="fw-normal opacity-75">— one per city, each with its own {{ isOverseas ? 'VAT No' : 'GSTIN' }}</small></span>
+          <button class="btn btn-sm btn-light py-0" type="button" (click)="addBranch()"><i class="ri-add-line me-1"></i>Add Branch</button></div>
+        <div class="border border-top-0 rounded-bottom p-2">
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm align-middle mb-0">
+              <thead class="table-light"><tr class="fs-11 text-uppercase">
+                <th width="60" class="text-center">Default</th><th style="min-width:130px">City <span class="text-danger">*</span></th><th style="min-width:120px">State</th>
+                <th style="min-width:110px">Country</th><th style="min-width:160px">{{ isOverseas ? 'VAT No' : 'GSTIN' }}</th><th style="min-width:220px">Address</th><th style="min-width:90px">Pincode</th>
+                <th style="min-width:130px">Contact Person</th><th style="min-width:120px">Phone</th><th style="min-width:170px">Email</th><th width="44"></th></tr></thead>
+              <tbody>
+                <tr *ngFor="let b of co.branches; let i = index">
+                  <td class="text-center"><input type="radio" class="form-check-input" name="coDefaultBranch" [checked]="b.isDefault" (change)="setDefault(i)"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="b.city"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="b.state"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="b.country"></td>
+                  <td>
+                    <input *ngIf="!isOverseas" class="form-control form-control-sm text-uppercase" maxlength="15" [(ngModel)]="b.gstin" (ngModelChange)="onGstin(b)" placeholder="33ABCDE1234F1Z5">
+                    <input *ngIf="isOverseas" class="form-control form-control-sm text-uppercase" maxlength="50" [(ngModel)]="b.vatNo" placeholder="e.g. DE123456789"></td>
+                  <td><textarea class="form-control form-control-sm" rows="1" [(ngModel)]="b.address"></textarea></td>
+                  <td><input class="form-control form-control-sm" [(ngModel)]="b.pincode"></td>
+                  <td><input class="form-control form-control-sm" [(ngModel)]="b.contactPerson"></td>
+                  <td><input class="form-control form-control-sm" [(ngModel)]="b.phone"></td>
+                  <td><input class="form-control form-control-sm" [(ngModel)]="b.email"></td>
+                  <td class="text-center"><button class="btn btn-sm btn-danger-light" type="button" title="Remove branch" (click)="removeBranch(i)" [disabled]="co.branches.length === 1"><i class="ri-delete-bin-line"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="save()"><i class="ri-save-line me-1"></i>{{ isSaving ? 'Saving...' : (co.id ? 'Update' : 'Save') }}</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="close()"><i class="ri-close-circle-line me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>

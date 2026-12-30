@@ -1,0 +1,26 @@
+<div class="input-group pp-wrap" [class.input-group-sm]="size === 'sm'">
+  <input #box class="form-control text-uppercase" [class.form-control-sm]="size === 'sm'" [value]="value" [readonly]="locked" [placeholder]="locked ? '' : placeholder"
+         autocomplete="off" (input)="onInput($event)" (focus)="show()" (keydown)="onKey($event)">
+  <button *ngIf="!locked && value" class="btn btn-light pp-clear" type="button" tabindex="-1" title="Clear" (click)="clear()"><i class="ri-close-line"></i></button>
+  <button *ngIf="!locked" class="btn btn-light pp-caret" type="button" tabindex="-1" title="Show list" (click)="toggle()"><i class="ri-arrow-down-s-line"></i></button>
+
+  <div class="pp-panel shadow" *ngIf="open" [ngStyle]="panelStyle" (mousedown)="$event.preventDefault()">
+    <div class="pp-head">
+      <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-1"></span>Searching…</span>
+      <span *ngIf="!loading && value.trim()">{{ results.length }} match{{ results.length === 1 ? '' : 'es' }} for “{{ value.trim() }}”</span>
+      <span *ngIf="!loading && !value.trim()">Most used ports — type a port, city or UN/LOCODE</span>
+    </div>
+    <div class="pp-list">
+      <div class="pp-item" *ngFor="let p of results; let i = index" [class.active]="i === active" (mouseenter)="active = i" (click)="choose(p)">
+        <div class="pp-name">{{ parts(p.name)[0] }}<mark>{{ parts(p.name)[1] }}</mark>{{ parts(p.name)[2] }}
+          <span class="pp-code" *ngIf="p.locode">{{ p.locode }}</span></div>
+        <div class="pp-sub"><i class="ri-map-pin-line"></i> {{ p.countryName || p.country }}<span *ngIf="fnLabel(p)"> · {{ fnLabel(p) }}</span></div>
+      </div>
+      <div class="pp-empty" *ngIf="!loading && !results.length">
+        <span *ngIf="value.trim().length < 3">Type at least 3 letters.</span>
+        <span *ngIf="value.trim().length >= 3">No port found for “{{ value.trim() }}” — you can keep the typed text.</span>
+        <div class="text-warning mt-1" *ngIf="note">{{ note }}</div>
+      </div>
+    </div>
+  </div>
+</div>

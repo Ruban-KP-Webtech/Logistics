@@ -1,0 +1,137 @@
+<div class="main-content app-content" *ngIf="cfg">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">{{ cfg.title }}</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ cfg.title }}</li>
+        </ol></nav>
+      </div>
+      <button class="btn btn-sm btn-success-light" type="button" (click)="openNew()">Add {{ cfg.singular }} <i class="ri-add-line ms-1 align-middle"></i></button>
+    </div>
+
+    <div class="card custom-card">
+      <div class="card-header justify-content-between flex-wrap gap-2">
+        <div class="card-title">{{ filtered.length }} {{ cfg.title }}</div>
+        <div class="d-flex gap-2 align-items-center">
+          <button class="btn btn-sm btn-success-light" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+          <select *ngIf="cfg.filter" class="form-select form-select-sm" style="width:200px" [(ngModel)]="filterValue" (ngModelChange)="page = 1">
+            <option value="">{{ cfg.filter.allLabel }}</option>
+            <option *ngFor="let o of cfg.filter.options" [value]="o.value">{{ o.label }}</option>
+          </select>
+          <div class="input-group input-group-sm" style="width:260px">
+            <span class="input-group-text"><i class="ri-search-line"></i></span>
+            <input class="form-control" placeholder="Search" [(ngModel)]="search" (ngModelChange)="page = 1">
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th width="60">S.No</th><th *ngFor="let c of cfg.columns">{{ c.label }}</th><th width="160">Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td [attr.colspan]="cfg.columns.length + 2" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let r of shown; let i = index">
+                  <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+                  <td *ngFor="let c of cfg.columns" class="mc-cell" [title]="cell(r, c)">{{ cell(r, c) }}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-icon btn-sm btn-success-transparent rounded-pill" type="button" (click)="openEdit(r)" title="Edit"><i class="ri-edit-line"></i></button>
+                      <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" (click)="askDelete(r)" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!shown.length"><td [attr.colspan]="cfg.columns.length + 2" class="text-center text-muted py-4">No records found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2" *ngIf="filtered.length > pageSize">
+        <div>Page {{ page }} of {{ totalPages }}</div>
+        <nav class="ms-auto pagination-style-4"><ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="page === 1"><a class="page-link" href="javascript:void(0)" (click)="go(page - 1)">Prev</a></li>
+          <li class="page-item" [class.disabled]="page === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(page + 1)">Next</a></li>
+        </ul></nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Add / Edit ═════════════ -->
+<div class="modal fade" id="masterModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content" *ngIf="cfg">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">{{ edit.id ? 'Edit' : 'Add' }} {{ cfg.singular }}</h6>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <ng-container *ngFor="let f of cfg.fields">
+            <div *ngIf="shown_(f)" [ngClass]="'col-md-' + (f.col || 3)">
+              <!-- checkbox -->
+              <label *ngIf="f.type === 'checkbox'" class="form-check mt-4 mb-0">
+                <input class="form-check-input" type="checkbox" [(ngModel)]="edit[f.key]"><span class="form-check-label">{{ f.label }}</span>
+              </label>
+
+              <ng-container *ngIf="f.type !== 'checkbox'">
+                <label class="form-label">{{ f.label }} <span *ngIf="f.required" class="text-danger">*</span></label>
+
+                <input *ngIf="f.type === 'text'" class="form-control form-control-sm" [class.text-uppercase]="f.upper" [placeholder]="f.placeholder || ''"
+                  [attr.maxlength]="f.maxlength || null" [(ngModel)]="edit[f.key]" (blur)="upper(f)">
+                <input *ngIf="f.type === 'number'" type="number" class="form-control form-control-sm" [(ngModel)]="edit[f.key]">
+                <input *ngIf="f.type === 'date'" type="date" class="form-control form-control-sm" [(ngModel)]="edit[f.key]">
+                <textarea *ngIf="f.type === 'textarea'" class="form-control form-control-sm" rows="3" [(ngModel)]="edit[f.key]"></textarea>
+
+                <select *ngIf="f.type === 'select'" class="form-select form-select-sm" [disabled]="locked(f)" [(ngModel)]="edit[f.key]">
+                  <option value="">---SELECT---</option>
+                  <option *ngIf="edit[f.key] && !hasOpt(f, edit[f.key])" [value]="edit[f.key]">{{ edit[f.key] }}</option>
+                  <option *ngFor="let o of opts(f)" [value]="o.value">{{ o.label }}</option>
+                </select>
+
+                <ng-container *ngIf="f.type === 'datalist'">
+                  <input class="form-control form-control-sm" [class.text-uppercase]="f.upper" [attr.list]="'mc-dl-' + f.key"
+                    placeholder="Select or type" [(ngModel)]="edit[f.key]" (blur)="upper(f)">
+                  <datalist [id]="'mc-dl-' + f.key"><option *ngFor="let o of opts(f)" [value]="o.value"></option></datalist>
+                </ng-container>
+
+                <div *ngIf="f.type === 'checkboxes'" class="mc-checks">
+                  <label class="form-check mc-all"><input class="form-check-input" type="checkbox" [checked]="allChecked" (change)="toggleAll(f, $any($event.target).checked)"><span class="form-check-label">Select All</span></label>
+                  <label class="form-check" *ngFor="let o of opts(f)">
+                    <input class="form-check-input" type="checkbox" [checked]="isChecked(f, o.value)" (change)="toggleCheck(f, o.value)"><span class="form-check-label">{{ o.label }}</span>
+                  </label>
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="save()"><i class="ri-save-line me-1"></i>{{ isSaving ? 'Saving…' : 'Save' }}</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="close()"><i class="ri-close-circle-line me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Delete ═════════════ -->
+<div class="modal fade" id="masterDeleteModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content" *ngIf="cfg">
+      <div class="modal-header"><h6 class="modal-title">Delete {{ cfg.singular }}</h6><button type="button" class="btn-close" (click)="closeDelete()"></button></div>
+      <div class="modal-body text-start">
+        Delete <b>{{ deleting?.[cfg.nameKey] }}</b>? It disappears from the dropdowns; records that already use it keep the name.
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-danger" type="button" (click)="confirmDelete()">Delete</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeDelete()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

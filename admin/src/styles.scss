@@ -1,0 +1,209 @@
+/* You can add global styles to this file, and also import other style files */
+
+
+@import 'quill/dist/quill.snow.css';
+@import 'quill-table-up/index.css';
+@import 'quill-table-up/table-creator.css';
+@import "@yaireo/tagify/src/tagify.scss";
+
+quill-editor {
+  width: 100%;
+}
+
+.side-note {
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+footer {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  background-color: rgb(224, 224, 111);
+  padding: 6px;
+  border-radius: 8px;
+}
+
+
+
+#loader {
+    display: flex !important;
+    height: 100vh !important;
+    justify-content: center;
+    align-items: center;
+}
+
+:root {
+  --primaryRGB: 139, 32, 57;
+}
+
+
+/* Container for suggestions */
+.suggestions {
+    position: absolute; /* Allow the dropdown to be placed under the textarea */
+    list-style: none;   /* Remove default list styles */
+    padding: 0;
+    margin: 0;
+    background-color: white; /* White background for the dropdown */
+    border: 1px solid #ccc; /* Border around the dropdown */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Light shadow for a dropdown effect */
+    max-height: 200px; /* Maximum height for the dropdown */
+    overflow-y: auto; /* Scroll if content exceeds max-height */
+    width: 100%; /* Make it the same width as the textarea */
+    z-index: 1000; /* Ensure it's above other content */
+    display: none; /* Hide by default */
+  }
+  
+  .suggestions .suggestion {
+    padding: 8px 12px;
+    cursor: pointer; /* Pointer cursor on hover */
+    transition: background-color 0.3s ease; /* Smooth transition for hover effect */
+  }
+  
+  .suggestions .suggestion:hover,
+  .suggestions .suggestion.selected {
+    background-color: #f5f5f5; /* Highlight suggestion on hover or selected */
+  }
+  
+  /* Additional separator styling */
+  .suggestions:before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 0;
+    height: 1px;
+    width: 100%;
+    background-color: #c8c8c8;
+  }
+  /**search btn style**/
+  .search-area span.input-group-text {
+    padding: 10px 24px;
+    background: #086ad8;
+}
+.search-area span.input-group-text a {
+  color: #fff;
+  font-weight: 500;
+}
+
+
+.hstack .btn i {
+    font-weight: 400 !important;
+}
+
+
+.app-sidebar .side-menu__item:hover .ri-arrow-right-s-line::before {
+    color: #fff !important;
+}
+
+.btn-icon i {
+      font-weight: 400 !important;
+
+}
+
+.upload {
+    width: fit-content !important;
+    font-family: sans-serif;
+    font-size: 14px;
+    padding: 0 5px 18px 0;
+    background: repeating-linear-gradient(90deg, var(--primary-color) 0 8%, #0000 0 10%) 200% 100%/200% 3px no-repeat;
+    // background: repeating-linear-gradient(90deg, currentColor 0 8%,#0000 0 10%) 200% 100%/200% 3px no-repeat;
+    animation: l3 2s steps(6) infinite;
+  }
+  .upload:before {
+    content:"Please Wait Uploading...";
+    margin-bottom: 10px;
+  }
+  @keyframes l3 {to{background-position: 80% 100%}}
+
+
+
+  .iti {
+    display: block !important;
+}
+
+
+
+// ── Whole application in UPPER CASE ─────────────────────────────────────────
+//   Everything on screen shows in capitals. What people type is also saved in capitals
+//   (AppComponent upper-cases text boxes as they type). Emails, passwords and web links
+//   keep their case; add class="keep-case" to any element that must not change.
+body { text-transform: uppercase; }
+input[type="email"], input[type="password"], input[type="url"],
+[formcontrolname*="email" i], [formcontrolname*="password" i], [name*="email" i],
+.keep-case, .keep-case * { text-transform: none !important; }
+
+// ── Heavier text across the app (reviewer's suggestion: bolder, sturdier look) ──
+//   Base text a step heavier; labels, table headers and titles heavier still.
+//   Change the numbers here to make it all lighter / bolder in one place.
+:root { --app-fw-text: 500; --app-fw-strong: 600; --app-fw-head: 700; }
+body { font-weight: var(--app-fw-text); }
+.form-control, .form-select, textarea, .select2-selection__rendered, .select2-results__option,
+.table td, .side-menu__label, .side-menu__item, .dropdown-item, .nav-link, .badge { font-weight: var(--app-fw-text); }
+.form-label, label, .table th, .table thead td, .btn, .breadcrumb-item, .modal-title { font-weight: var(--app-fw-strong) !important; }
+.card-title, .page-title, h1, h2, h3, h4, h5, h6, .fw-semibold, .fw-medium { font-weight: var(--app-fw-head) !important; }
+// keep placeholders lighter so empty boxes still look empty
+::placeholder { font-weight: 400; opacity: .6; }
+
+
+
+.table-responsive  {
+    --scrollbar-color-track: #fff;
+  --scrollbar-color-thumb: #e4e4e4;
+  scrollbar-width: thin;
+}
+
+
+.nav-tabs .nav-link {
+    background-color: #f7f8fa;
+    margin-bottom: 10px;
+}
+
+[data-theme-mode="dark"] .nav-tabs .nav-link {
+    background-color: transparent !important;
+}
+
+// ── Open-page tabs (second row of the header) ──
+//   The header grows by the tab row, so push every page down by the same 40px.
+body:has(app-page-tabs .page-tabs) .app-content::before { content: ''; display: block; height: 40px; }
+
+
+// ── List pages: title on the left, search + filters + buttons on ONE row on the right (as in the Vahe Foods admin) ──
+@media (min-width: 992px) {
+  .card-header.justify-content-between { align-items: center; }
+  .card-header.justify-content-between > div:first-child { flex: 0 0 auto; }
+  .card-header.justify-content-between > .d-flex.gap-2 { align-items: center; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
+  .card-header.justify-content-between > .d-flex.gap-2 > input.form-control {
+    flex: 1 1 220px; width: auto !important; min-width: 150px !important; max-width: 300px;
+  }
+  .card-header.justify-content-between > .d-flex.gap-2 > select.form-select,
+  .card-header.justify-content-between > .d-flex.gap-2 > input[type="date"] { flex: 0 0 auto; width: 142px !important; min-width: 0 !important; }
+  .card-header.justify-content-between > .d-flex.gap-2 > .btn,
+  .card-header.justify-content-between > .d-flex.gap-2 > a.btn { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (min-width: 1400px) {
+  .card-header.justify-content-between { flex-wrap: nowrap !important; }
+  .card-header.justify-content-between > .d-flex.gap-2 { flex-wrap: nowrap !important; }
+}
+@media (max-width: 1399.98px) {
+  .card-header.justify-content-between.list-head { flex-wrap: wrap; gap: .5rem; }
+  .card-header.justify-content-between.list-head > .d-flex.gap-2 { flex-wrap: wrap; }
+}
+// the "Filters" button shows the full filter panel under the header
+.list-head [data-bs-toggle="collapse"][aria-expanded="true"] { background: rgba(var(--primary-rgb), .12); color: var(--primary-color); }
+.list-filters { background: rgba(var(--primary-rgb), .025); }
+
+// ── Sidebar: white icon on the active / hovered main item ──
+[data-nav-layout="vertical"] .app-sidebar .main-menu > .slide > .side-menu__item:hover .side-menu__icon,
+[data-nav-layout="vertical"] .app-sidebar .main-menu > .slide > .side-menu__item:hover .side-menu__label,
+[data-nav-layout="vertical"] .app-sidebar .main-menu > .slide > .side-menu__item:hover .side-menu__angle,
+[data-nav-layout="vertical"] .app-sidebar .main-menu > .slide > .side-menu__item.active .side-menu__icon { color: #fff !important; fill: #fff !important; }
+
+// ── Footer: light bar instead of the yellow box ──
+footer.footer {
+  background-color: var(--custom-white, #fff) !important;
+  border-top: 1px solid var(--default-border, #e9edf4);
+  border-radius: 0;
+  margin-top: 1.5rem;
+  padding: .85rem 6px !important;
+  font-size: .8125rem;
+  a:hover .text-primary { text-decoration: underline; }
+}

@@ -1,0 +1,23 @@
+<div class="input-group input-group-sm cp-wrap">
+  <input #box class="form-control form-control-sm text-uppercase" [value]="value" [readonly]="locked" [placeholder]="locked ? '' : placeholder"
+         autocomplete="off" (input)="onInput($event)" (focus)="show()" (keydown)="onKey($event)">
+  <button *ngIf="!locked && value" class="btn btn-light cp-clear" type="button" tabindex="-1" title="Clear" (click)="clear()"><i class="ri-close-line"></i></button>
+  <button *ngIf="!locked" class="btn btn-light cp-caret" type="button" tabindex="-1" title="Show list" (click)="toggle()"><i class="ri-arrow-down-s-line"></i></button>
+  <button *ngIf="showAdd && !locked" class="btn btn-primary-light" type="button" title="Add company" (click)="add.emit(value)"><i class="ri-add-line"></i></button>
+
+  <div class="cp-panel shadow" *ngIf="open" [ngStyle]="panelStyle" (mousedown)="$event.preventDefault()">
+    <div class="cp-head" *ngIf="value.trim()">{{ results.length }} match{{ results.length === 1 ? '' : 'es' }} for “{{ value.trim() }}”</div>
+    <div class="cp-list">
+      <div class="cp-item" *ngFor="let c of results; let i = index" [class.active]="i === active" (mouseenter)="active = i" (click)="choose(c)">
+        <div class="cp-name">{{ parts(c.companyName)[0] }}<mark>{{ parts(c.companyName)[1] }}</mark>{{ parts(c.companyName)[2] }}
+          <span class="cp-code" *ngIf="c.companyCode">{{ c.companyCode }}</span></div>
+        <div class="cp-sub"><i class="ri-map-pin-line"></i> {{ cities(c) || '—' }}<span *ngIf="gstin(c)"> · {{ gstin(c) }}</span></div>
+        <div class="cp-types" *ngIf="c.companyTypes?.length"><span *ngFor="let t of c.companyTypes">{{ typeLabel(t) }}</span></div>
+      </div>
+      <div class="cp-empty" *ngIf="!results.length">
+        No company matches “{{ value.trim() }}”.
+        <a href="javascript:void(0)" *ngIf="showAdd" (click)="open = false; add.emit(value)"><i class="ri-add-line"></i> Add it to Company Master</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,228 @@
+<aside class="app-sidebar simplebar-scrollable-y" id="sidebar" data-simplebar="init">
+
+  <!-- ══════════════ Header / Logo ══════════════ -->
+  <div class="main-sidebar-header">
+    <a routerLink="/home" class="header-logo">
+      <img style="height: 3.5rem;" src="assets/images/brand-logos/brand-logo.png"    alt="logo" class="desktop-logo">
+      <img style="height: 3.5rem;" src="assets/images/brand-logos/favicon.png" alt="logo" class="toggle-dark">
+      <img style="height: 3.5rem;" src="assets/images/brand-logos/brand-logo.png"    alt="logo" class="desktop-dark">
+      <img style="height: 3.5rem;" src="assets/images/brand-logos/favicon.png" alt="logo" class="toggle-logo">
+    </a>
+  </div>
+
+  <!-- ══════════════ Sidebar Body ══════════════ -->
+  <div class="main-sidebar simplebar-scrollable-y" id="sidebar-scroll" data-simplebar="init">
+
+    <!-- Horizontal scroll arrows (horizontal layout only) -->
+    <div id="slide-left">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191" width="24" height="24" viewBox="0 0 24 24">
+        <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"></path>
+      </svg>
+    </div>
+
+    <nav class="main-menu-container nav nav-pills flex-column sub-open">
+      <ul class="main-menu">
+
+        <!-- ── Dashboard ── -->
+        <li class="slide">
+          <a routerLink="/home" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-home-5-line side-menu__icon"></i>
+            <span class="side-menu__label">Dashboard</span>
+          </a>
+        </li>
+
+<!-- ── Sales (with submenu) ── -->
+<li class="slide has-sub"
+    data-slide-key="sales"
+    [class.open]="openSlide === 'sales'"
+    [class.active]="openSlide === 'sales'">
+  <a href="javascript:void(0);" class="side-menu__item py-3" [class.active]="openSlide === 'sales'">
+    <i class="ri-arrow-right-s-line side-menu__angle"></i>
+    <i class="ri-line-chart-line side-menu__icon"></i>
+    <span class="side-menu__label">Sales</span>
+  </a>
+          <ul class="slide-menu child1">
+            <li class="slide side-menu__label1">
+              <a href="javascript:void(0)">Sales</a>
+            </li>
+            <li *ngIf="canShow('leads')" class="slide" routerLinkActive="active">
+              <a routerLink="/leads" routerLinkActive="active" class="side-menu__item"><i class="ri-user-search-line sub-icon"></i>Lead</a>
+            </li>
+            <li *ngIf="canShow('enquiry')" class="slide" routerLinkActive="active">
+              <a routerLink="/enquiry" routerLinkActive="active" class="side-menu__item"><i class="ri-question-answer-line sub-icon"></i>Enquiry</a>
+            </li>
+            <li *ngIf="canShow('quotation')" class="slide" routerLinkActive="active">
+              <a routerLink="/quotation" routerLinkActive="active" class="side-menu__item"><i class="ri-file-list-3-line sub-icon"></i>Quotation</a>
+            </li>
+            <li *ngIf="canShow('buyRateMaster')" class="slide" routerLinkActive="active">
+              <a routerLink="/buy-rate-master" routerLinkActive="active" class="side-menu__item"><i class="ri-price-tag-3-line sub-icon"></i>Buy Rate Master</a>
+            </li>
+          </ul>
+        </li>
+
+<!-- ── Exports (with submenu) ── -->
+<li class="slide has-sub"
+    data-slide-key="export"
+    [class.open]="openSlide === 'export'"
+    [class.active]="openSlide === 'export'">
+  <a href="javascript:void(0);" class="side-menu__item py-3" [class.active]="openSlide === 'export'">
+    <i class="ri-arrow-right-s-line side-menu__angle"></i>
+    <i class="ri-export-line side-menu__icon"></i>
+    <span class="side-menu__label">Export</span>
+  </a>
+          <ul class="slide-menu child1">
+            <li class="slide side-menu__label1">
+              <a href="javascript:void(0)">Export</a>
+            </li>
+
+
+            <li *ngIf="canShow('exp-contract')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-contract" routerLinkActive="active" class="side-menu__item"><i class="ri-file-shield-2-line sub-icon"></i>Contract</a>
+            </li>
+
+            <li *ngIf="canShow('exp-booking')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-booking" routerLinkActive="active" class="side-menu__item"><i class="ri-calendar-check-line sub-icon"></i>Booking</a>
+            </li>
+
+            
+            <li *ngIf="canShow('exp-billing')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-billing" routerLinkActive="active" class="side-menu__item"><i class="ri-bill-line sub-icon"></i>Billing</a>
+            </li>
+            
+
+            <li *ngIf="canShow('exp-airway-bill')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-airway-bill" routerLinkActive="active" class="side-menu__item"><i class="ri-plane-line sub-icon"></i>Airway Bill</a>
+            </li>
+
+            
+            <li *ngIf="canShow('exp-bill-of-lading')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-bill-of-lading" routerLinkActive="active" class="side-menu__item"><i class="ri-ship-2-line sub-icon"></i>Bill of Lading</a>
+            </li>
+
+<!-- 
+           <li *ngIf="canShow('exp-shipping-bill')" class="slide" routerLinkActive="active">
+              <a routerLink="/exp-shipping-bill" routerLinkActive="active" class="side-menu__item"><i class="ri-file-paper-2-line sub-icon"></i>Shipping Bill</a>
+            </li>
+ -->
+
+
+          </ul>
+        </li>
+
+          <!-- ── Imports ── -->
+         <li class="slide has-sub" data-slide-key="import"
+          [class.open]="openSlide === 'import'" [class.active]="openSlide === 'import'">
+            <a href="javascript:void(0);" class="side-menu__item py-3" [class.active]="openSlide === 'import'">
+               <i class="ri-arrow-right-s-line side-menu__angle"></i>
+               <i class="ri-import-line side-menu__icon"></i>
+               <span class="side-menu__label">Import</span>
+           </a>
+             <ul class="slide-menu child1">
+               <li class="slide side-menu__label1">
+                  <a href="javascript:void(0)">Import</a>
+              </li>
+               <li *ngIf="canShow('imp-contract')" class="slide" routerLinkActive="active">
+                  <a routerLink="/imp-contract" routerLinkActive="active" class="side-menu__item"><i class="ri-file-shield-2-line sub-icon"></i>Contract IMP</a>
+              </li>
+               <li *ngIf="canShow('imp-booking')" class="slide" routerLinkActive="active">
+                  <a routerLink="/imp-booking" routerLinkActive="active" class="side-menu__item"><i class="ri-calendar-check-line sub-icon"></i>Booking IMP</a>
+              </li>
+                <li *ngIf="canShow('imp-billing')" class="slide" routerLinkActive="active">
+                  <a routerLink="/imp-billing" routerLinkActive="active" class="side-menu__item"><i class="ri-bill-line sub-icon"></i>Billing IMP</a>
+               </li>
+               <li *ngIf="canShow('imp-bill-entry')" class="slide" routerLinkActive="active">
+                  <a routerLink="/imp-bill-entry" routerLinkActive="active" class="side-menu__item"><i class="ri-file-paper-2-line sub-icon"></i>Bill of Entry</a>
+               </li>
+             </ul>
+          </li>
+
+        <!-- ── Masters ── -->
+        <li class="slide has-sub" data-slide-key="masters"
+          *ngIf="canShow('companies') || canShow('vessel-master') || canShow('export-charge-types') || canShow('quotation-charge-types') || canShow('dropdown-options') || canShow('port-master')"
+          [class.open]="openSlide === 'masters'" [class.active]="openSlide === 'masters'">
+          <a href="javascript:void(0);" class="side-menu__item py-3" [class.active]="openSlide === 'masters'">
+            <i class="ri-arrow-right-s-line side-menu__angle"></i>
+            <i class="ri-database-2-line side-menu__icon"></i>
+            <span class="side-menu__label">Masters</span>
+          </a>
+          <ul class="slide-menu child1">
+            <li class="slide side-menu__label1">
+              <a href="javascript:void(0)">Masters</a>
+            </li>
+            <li *ngIf="canShow('companies')" class="slide" routerLinkActive="active">
+              <a routerLink="/companies" routerLinkActive="active" class="side-menu__item"><i class="ri-building-2-line sub-icon"></i>Company Master</a>
+            </li>
+            <li *ngIf="canShow('port-master')" class="slide" routerLinkActive="active">
+              <a routerLink="/port-master" routerLinkActive="active" class="side-menu__item"><i class="ri-anchor-line sub-icon"></i>Port Master</a>
+            </li>
+            <li *ngIf="canShow('vessel-master')" class="slide" routerLinkActive="active">
+              <a routerLink="/vessel-master" routerLinkActive="active" class="side-menu__item"><i class="ri-ship-line sub-icon"></i>Vessel Master</a>
+            </li>
+            <li *ngIf="canShow('export-charge-types')" class="slide" routerLinkActive="active">
+              <a routerLink="/export-charge-types" routerLinkActive="active" class="side-menu__item"><i class="ri-money-rupee-circle-line sub-icon"></i>Export Charge Types</a>
+            </li>
+            <li *ngIf="canShow('quotation-charge-types')" class="slide" routerLinkActive="active">
+              <a routerLink="/quotation-charge-types" routerLinkActive="active" class="side-menu__item"><i class="ri-coins-line sub-icon"></i>Quotation Charge Types</a>
+            </li>
+            <li *ngIf="canShow('dropdown-options')" class="slide" routerLinkActive="active">
+              <a routerLink="/dropdown-options" routerLinkActive="active" class="side-menu__item"><i class="ri-list-settings-line sub-icon"></i>Dropdown Options</a>
+            </li>
+            <!-- admins only -->
+            <li *ngIf="isAdmin" class="slide" routerLinkActive="active">
+              <a routerLink="/custom-report" routerLinkActive="active" class="side-menu__item"><i class="ri-bar-chart-box-line sub-icon"></i>Custom Report</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- ── Accounts ── -->
+        <li *ngIf="canShow('accounts')" class="slide">
+          <a routerLink="/accounts" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-wallet-3-line side-menu__icon"></i>
+            <span class="side-menu__label">Accounts</span>
+          </a>
+        </li>
+
+        <!-- ── Administrator ── -->
+        <li *ngIf="canShow('administrator')" class="slide">
+          <a routerLink="/administrator" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-shield-user-line side-menu__icon"></i>
+            <span class="side-menu__label">Administrator</span>
+          </a>
+        </li>
+
+        <!-- ── Logs ── -->
+        <li *ngIf="canShow('logs')" class="slide">
+          <a routerLink="/logs" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-history-line side-menu__icon"></i>
+            <span class="side-menu__label"> Logs </span>
+          </a>
+        </li>
+
+        <!-- ── Employees ── -->
+        <li *ngIf="canShow('employees')" class="slide">
+          <a routerLink="/employees" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-user-star-line side-menu__icon"></i>
+            <span class="side-menu__label"> Employees </span>
+          </a>
+        </li>
+
+        <!-- ── Recycle ── -->
+        <li *ngIf="canShow('recycle-bin')" class="slide">
+          <a routerLink="/recycle-bin" routerLinkActive="active" class="side-menu__item py-3">
+            <i class="ri-delete-bin-line side-menu__icon"></i>
+            <span class="side-menu__label"> Recycle Bin </span>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+
+    <div id="slide-right">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191" width="24" height="24" viewBox="0 0 24 24">
+        <path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"></path>
+      </svg>
+    </div>
+
+  </div>
+
+</aside>

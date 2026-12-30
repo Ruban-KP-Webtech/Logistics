@@ -1,0 +1,47 @@
+:host { display: block; }
+
+.cp-wrap .cp-clear,
+.cp-wrap .cp-caret {
+  border: 1px solid var(--input-border, #dee2e6);
+  border-left: 0;
+  padding: 0 6px;
+  color: #8a8f98;
+  background: var(--custom-white, #fff);
+}
+
+.cp-panel {
+  position: fixed;              /* anchored to the input by the component */
+  z-index: 2000;                /* above every modal */
+  background: var(--custom-white, #fff);
+  border: 1px solid var(--default-border, #dee2e6);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.cp-head {
+  font-size: 11px;
+  color: #8a8f98;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--default-border, #eee);
+}
+
+.cp-list { max-height: 260px; overflow-y: auto; }
+
+.cp-item {
+  padding: 7px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+.cp-item.active { background: rgba(var(--primary-rgb, 13, 110, 253), 0.08); }
+
+.cp-name { font-weight: 600; font-size: 13px; line-height: 1.3; }
+.cp-name mark { background: rgba(255, 193, 7, 0.45); padding: 0; color: inherit; }
+.cp-code { font-weight: 400; font-size: 11px; color: #8a8f98; margin-left: 6px; }
+.cp-sub { font-size: 11.5px; color: #6c757d; margin-top: 1px; }
+
+.cp-empty { padding: 10px 12px; font-size: 12.5px; color: #6c757d; }
+.cp-empty a { display: block; margin-top: 4px; }
+
+// company type tags (information only)
+.cp-types { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 3px; }
+.cp-types span { font-size: 10px; line-height: 1.4; padding: 0 5px; border-radius: 3px; background: rgba(var(--primary-rgb, 13, 110, 253), .1); color: rgb(var(--primary-rgb, 13, 110, 253)); }

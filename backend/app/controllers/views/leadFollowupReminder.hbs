@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Follow-up reminder</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6f9; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
+<div style="display:none;font-size:1px;max-height:0;overflow:hidden;">
+  {{count}} lead follow-up{{#if plural}}s{{/if}} due today, {{date}}
+</div>
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#f4f6f9;">
+<tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="640" style="max-width:640px; background:#ffffff; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+
+    <tr><td style="background:#1f4e9c; padding:24px 28px;">
+      <p style="margin:0; font-size:20px; font-weight:700; color:#ffffff;">Follow-up reminder</p>
+      <p style="margin:4px 0 0; font-size:13px; color:#cfdcf5;">{{appName}} &middot; {{date}}</p>
+    </td></tr>
+
+    <tr><td style="padding:24px 28px 8px; font-size:14px; color:#333333; line-height:1.5;">
+      <p style="margin:0 0 12px;">Hi {{name}},</p>
+      <p style="margin:0;">You have <b>{{count}} lead follow-up{{#if plural}}s{{/if}}</b> due today. Please call or visit and add a Progress Update on each lead.</p>
+    </td></tr>
+
+    <tr><td style="padding:12px 28px;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-collapse:collapse; font-size:13px;">
+        <tr style="background:#eef2fa;">
+          <th align="left" style="padding:8px; border:1px solid #dde3ee; color:#1f4e9c;">Company</th>
+          <th align="left" style="padding:8px; border:1px solid #dde3ee; color:#1f4e9c;">Contact</th>
+          <th align="left" style="padding:8px; border:1px solid #dde3ee; color:#1f4e9c;">Last activity</th>
+          <th align="left" style="padding:8px; border:1px solid #dde3ee; color:#1f4e9c;">Next action</th>
+        </tr>
+        {{#each leads}}
+        <tr>
+          <td valign="top" style="padding:8px; border:1px solid #dde3ee;"><b>{{companyName}}</b>{{#if city}}<br><span style="color:#777;">{{city}}</span>{{/if}}{{#if prospect}}<br><span style="color:#d84315; font-size:12px;">{{prospect}}</span>{{/if}}</td>
+          <td valign="top" style="padding:8px; border:1px solid #dde3ee;">{{contactName}}{{#if contactPhone}}<br><span style="color:#777;">{{contactPhone}}</span>{{/if}}</td>
+          <td valign="top" style="padding:8px; border:1px solid #dde3ee;">{{#if lastDate}}<span style="color:#777;">{{lastDate}}</span><br>{{/if}}{{lastActivity}}</td>
+          <td valign="top" style="padding:8px; border:1px solid #dde3ee;">{{nextAction}}</td>
+        </tr>
+        {{/each}}
+      </table>
+    </td></tr>
+
+    {{#if leadsUrl}}
+    <tr><td align="center" style="padding:16px 28px 28px;">
+      <a href="{{leadsUrl}}" style="display:inline-block; background:#1f4e9c; color:#ffffff; text-decoration:none; font-size:14px; font-weight:600; padding:10px 22px; border-radius:6px;">Open Leads</a>
+    </td></tr>
+    {{/if}}
+
+    <tr><td style="background:#f7f8fb; padding:14px 28px; font-size:11px; color:#999999; text-align:center;">
+      Sent automatically once a day for leads you created. You won't get the same lead twice on one day.
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

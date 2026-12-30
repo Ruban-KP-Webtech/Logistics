@@ -1,0 +1,23 @@
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link  {
+    background-color : var(--primary-color) !important;
+}
+
+.fyjyj {
+    background-color : var(--primary-color) !important;
+    margin-left: 5px;
+}
+
+/* Stacked modal (Add Option / Call Activity opening over Lead modal) */
+#addMasterModal .modal-content,
+#callActivityModal .modal-content {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+}
+
+/* keep the top modal above the lead modal's backdrop */
+#addMasterModal,
+#callActivityModal {
+  z-index: 1065;
+}
+

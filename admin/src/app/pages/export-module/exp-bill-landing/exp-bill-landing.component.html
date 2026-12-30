@@ -1,0 +1,524 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Bill of Lading</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Exports</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Bill of Lading</li>
+        </ol></nav>
+      </div>
+    </div>
+
+    <!-- ═══════════ FILTERS ═══════════ -->
+    <div class="card custom-card">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3 col-lg-2"><label class="form-label">BL No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.blNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.bookingNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking Ref</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.bookingRef" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Shipper</label>
+            <input class="form-control form-control-sm text-uppercase" placeholder="Company name" [(ngModel)]="config.shipper" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Consignee</label>
+            <input class="form-control form-control-sm text-uppercase" placeholder="Company name" [(ngModel)]="config.consignee" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Status</label>
+            <div class="bl-status-dd">
+              <button type="button" class="form-select form-select-sm text-start" (click)="statusOpen = !statusOpen">{{ statusLabel }}</button>
+              <div class="bl-status-panel" *ngIf="statusOpen">
+                <label *ngFor="let s of statuses"><input type="checkbox" class="form-check-input m-0" [checked]="config.blStatus.includes(s.key)" (change)="toggleStatus(s.key)">{{ s.label }}</label>
+              </div>
+            </div></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">Container No</label>
+            <input class="form-control form-control-sm text-uppercase" placeholder="ENTER" [(ngModel)]="config.containerNos" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Vessel</label>
+            <input class="form-control form-control-sm text-uppercase" placeholder="ENTER" [(ngModel)]="config.vessel" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">BL Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.blType"><option value="">All</option><option *ngFor="let t of blTypes" [value]="t">{{ t }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.shipmentType"><option value="">All</option><option *ngFor="let s of shipmentTypes" [value]="s.value">{{ s.label }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Issue From Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.issueFrom"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Issue To Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.issueTo"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Order By</label>
+            <div class="input-group input-group-sm">
+              <select class="form-select form-select-sm" [(ngModel)]="config.orderBy"><option *ngFor="let o of orderFields" [value]="o.key">{{ o.label }}</option></select>
+              <select class="form-select form-select-sm" style="max-width:80px" [(ngModel)]="config.sortingOrder"><option value="DESC">DSC</option><option value="ASC">ASC</option></select>
+            </div></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-sm btn-primary-light" type="button" (click)="search()">Search <i class="ri-search-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-warning-light" type="button" (click)="clear()">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ RESULTS ═══════════ -->
+    <div class="card custom-card">
+      <div class="card-header justify-content-between flex-wrap gap-2">
+        <div class="card-title">Search Results</div>
+        <div class="d-flex gap-2 align-items-center">
+          <button class="btn btn-sm btn-success-light" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+          <div class="input-group input-group-sm" style="width:260px">
+            <span class="input-group-text"><i class="ri-search-line"></i></span>
+            <input class="form-control" placeholder="Filter this page" [(ngModel)]="globalFilter">
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="px-3 pt-2 text-muted fs-12">A BL is made from its booking (<b>Bill Of Lading</b> in the booking popup) — one BL per booking.</div>
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th width="80">Preview</th><th width="70">View</th><th>Status</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='blNo'" (click)="sortBy('blNo')">BL No <i class="ri-arrow-up-down-line"></i></th>
+                <th>BL Type</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='dateOfIssue'" (click)="sortBy('dateOfIssue')">Date of Issue <i class="ri-arrow-up-down-line"></i></th>
+                <th class="bl-sort" [class.on]="config.orderBy==='bookingNo'" (click)="sortBy('bookingNo')">Booking No <i class="ri-arrow-up-down-line"></i></th>
+                <th>Shipment Type</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='shipper'" (click)="sortBy('shipper')">Shipper <i class="ri-arrow-up-down-line"></i></th>
+                <th>Consignee</th><th>Vessel / Voyage</th><th>Port of Loading</th><th>Port of Discharge</th><th>Containers</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="14" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let b of shownBls">
+                  <td><button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" (click)="previewRow(b)" title="Preview"><i class="ri-printer-line"></i></button></td>
+                  <td><button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" (click)="openBl(b)" title="View"><i class="ri-eye-line"></i></button></td>
+                  <td><span class="badge" [ngClass]="statusClass(b.blStatus)">{{ b.blStatus }}</span></td>
+                  <td class="fw-semibold">{{ b.blNo }}</td>
+                  <td>{{ b.blType }}</td>
+                  <td>{{ b.dateOfIssue | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ b.bookingNo }}</td>
+                  <td>{{ shipLabel(b.shipmentType) }}</td>
+                  <td>{{ b.shipper }}</td>
+                  <td>{{ b.consignee }}</td>
+                  <td>{{ b.vessel }}<span *ngIf="b.voyageNo"> / {{ b.voyageNo }}</span></td>
+                  <td class="text-wrap" style="min-width:160px">{{ b.portOfLoading }}</td>
+                  <td class="text-wrap" style="min-width:160px">{{ b.portOfDischarge }}</td>
+                  <td>{{ b.noOfContainer }}</td>
+                </tr>
+                <tr *ngIf="!shownBls.length"><td colspan="14" class="text-center text-muted py-4">No bills of lading found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2">
+        <div>Showing {{ shownBls.length }} of {{ config.totalItems }}</div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm" style="width:auto" [(ngModel)]="config.limit" (ngModelChange)="search()">
+            <option *ngFor="let n of [10, 25, 50, 100, 200]" [ngValue]="n">{{ n }}</option></select>
+          <nav class="pagination-style-4"><ul class="pagination mb-0">
+            <li class="page-item" [class.disabled]="config.currentPage === 1"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage - 1)">Prev</a></li>
+            <li class="page-item" *ngFor="let p of pages" [class.active]="p === config.currentPage"><a class="page-link" href="javascript:void(0)" (click)="go(p)">{{ p }}</a></li>
+            <li class="page-item" [class.disabled]="config.currentPage === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage + 1)">Next</a></li>
+          </ul></nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ BL DETAILS ═══════════════════════ -->
+<div class="modal fade" id="blModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content" *ngIf="bl">
+      <div class="modal-header bl-modal-head">
+        <h6 class="modal-title text-uppercase">BL Details
+          <span class="badge ms-2" [ngClass]="statusClass(bl.blStatus)">{{ bl.blStatus }}</span>
+          <span class="ms-2 fw-normal fs-13">{{ bl.blNo }}</span></h6>
+        <button type="button" class="btn-close" (click)="closeBl()"></button>
+      </div>
+
+      <div class="modal-body text-start">
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><a class="nav-link" [class.active]="tab==='MAIN'" href="javascript:void(0)" (click)="tab='MAIN'">BL MAIN</a></li>
+          <li class="nav-item"><a class="nav-link" [class.active]="tab==='CONTAINER'" href="javascript:void(0)" (click)="tab='CONTAINER'">CONTAINER</a></li>
+          <li class="nav-item"><a class="nav-link" [class.active]="tab==='DESCRIPTION'" href="javascript:void(0)" (click)="tab='DESCRIPTION'">BL DESCRIPTION</a></li>
+          <li class="nav-item"><a class="nav-link" [class.active]="tab==='HISTORY'" href="javascript:void(0)" (click)="tab='HISTORY'; loadHistory()">HISTORY</a></li>
+        </ul>
+
+        <div class="alert alert-success py-2 fs-13" *ngIf="!isDraft"><i class="ri-lock-line me-1"></i>This BL is confirmed{{ bl.confirmedBy ? ' by ' + bl.confirmedBy : '' }} — it can be previewed, not edited. Use <b>Revert to Draft</b> to change it.</div>
+
+        <fieldset [disabled]="!isDraft" class="bl-form">
+
+        <!-- ═════════════ BL MAIN ═════════════ -->
+        <ng-container *ngIf="tab === 'MAIN'">
+          <div class="bl-box">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">BL NO</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.blNo"></div>
+              <div class="col-md-3"><label class="form-label">BL TYPE</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.blType">
+                  <option *ngIf="bl.blType && !blTypes.includes(bl.blType)" [value]="bl.blType">{{ bl.blType }}</option>
+                  <option *ngFor="let t of blTypes" [value]="t">{{ t }}</option></select></div>
+              <div class="col-md-3"><label class="form-label d-flex justify-content-between">BL ISSUER
+                  <span class="form-check m-0 fw-normal"><input class="form-check-input" type="checkbox" [(ngModel)]="bl.blIssuerInternal"><span class="form-check-label">INTERNAL</span></span></label>
+                <app-company-picker [(ngModel)]="bl.blIssuer" [companies]="companiesOf('FORWARDER')" [showAdd]="false" [readonly]="!isDraft"></app-company-picker></div>
+              <div class="col-md-3"><label class="form-label d-flex justify-content-between">BOOKING NO <span class="fw-normal text-muted">{{ shipLabel(bl.shipmentType) }}</span></label>
+                <div class="input-group input-group-sm">
+                  <input class="form-control form-control-sm" [value]="bl.bookingNo || ''" readonly>
+                  <a class="btn btn-light" href="javascript:void(0)" title="Open booking" (click)="openBooking()"><i class="ri-external-link-line"></i></a>
+                </div></div>
+
+              <!-- same field as BL FORMAT in the Container tab — changing either one changes both -->
+              <div class="col-md-3"><label class="form-label d-flex justify-content-between">STATUS
+                  <span class="badge" [ngClass]="statusClass(bl.blStatus)" title="BL status — changes with CONFIRM / Revert to Draft">{{ bl.blStatus }}</span></label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.blFormat" (ngModelChange)="onFormatChange()" [disabled]="!isDraft">
+                  <option *ngFor="let f of blFormats" [value]="f.value">{{ f.label }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">BL REF</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.blRef"></div>
+              <div class="col-md-3"><label class="form-label">PLACE OF RECEIPT</label><app-port-picker [(ngModel)]="bl.placeOfReceipt" [readonly]="!isDraft"></app-port-picker></div>
+              <div class="col-md-3"><label class="form-label">PORT OF LOADING</label><app-port-picker [(ngModel)]="bl.portOfLoading" mode="sea" [readonly]="!isDraft"></app-port-picker></div>
+
+              <div class="col-md-3"><label class="form-label">PORT OF DISCHARGE</label><app-port-picker [(ngModel)]="bl.portOfDischarge" mode="sea" [readonly]="!isDraft"></app-port-picker></div>
+              <div class="col-md-3"><label class="form-label">PLACE OF DELIVERY</label><app-port-picker [(ngModel)]="bl.placeOfDelivery" [readonly]="!isDraft"></app-port-picker></div>
+              <div class="col-md-3"><label class="form-label">FINAL DESTINATION</label><app-port-picker [(ngModel)]="bl.finalDestination" [readonly]="!isDraft"></app-port-picker></div>
+            </div>
+          </div>
+
+          <!-- parties -->
+          <div class="row g-3 mt-0">
+            <div class="col-lg-3 col-md-6" *ngFor="let pb of partyBoxes">
+              <div class="bl-box h-100">
+                <label class="form-label d-flex align-items-center gap-2">{{ pb.label }}
+                  <input *ngIf="pb.key === 'consignee'" class="form-control form-control-sm text-uppercase ms-auto" style="max-width:150px" placeholder="TO ORDER (optional)"
+                    title="Printed above the consignee, e.g. TO THE ORDER OF" [(ngModel)]="bl.consigneeToOrder"></label>
+                <app-company-picker [(ngModel)]="bl.parties[pb.key].name" [companies]="companiesOf(pb.type)" [showAdd]="false" [readonly]="!isDraft"
+                  (picked)="onPartyPicked(pb.key, $event)"></app-company-picker>
+                <input class="form-control form-control-sm text-uppercase mt-3" title="Name printed on the BL" [(ngModel)]="bl.parties[pb.key].printName" (ngModelChange)="pb.key === 'consignee' && syncNotify()">
+                <select class="form-select form-select-sm mt-1" [ngModel]="bl.parties[pb.key].branch" (ngModelChange)="applyBranch(pb.key, $event)">
+                  <option value="">---</option><option *ngFor="let c of branchesOf(pb.key)" [value]="c">{{ c }}</option></select>
+                <textarea class="form-control form-control-sm mt-1 text-uppercase" rows="5" [(ngModel)]="bl.parties[pb.key].address" (ngModelChange)="pb.key === 'consignee' && syncNotify()"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-0">
+            <!-- notify parties -->
+            <div class="col-lg-6">
+              <div class="bl-box h-100">
+                <div class="row g-3">
+                  <div class="col-md-6" *ngFor="let k of ['notify1', 'notify2']; let n = index">
+                    <label class="form-label">NOTIFY PARTY {{ n + 1 }}</label>
+                    <app-company-picker [(ngModel)]="bl.parties[$any(k)].name" [companies]="companies" [showAdd]="false"
+                      [readonly]="!isDraft || (k === 'notify1' && bl.notifySameAsConsignee)" (picked)="onPartyPicked($any(k), $event)"></app-company-picker>
+                    <fieldset [disabled]="k === 'notify1' && bl.notifySameAsConsignee">
+                      <input class="form-control form-control-sm text-uppercase mt-3" [placeholder]="'ENTER Notify Party ' + (n + 1)" [(ngModel)]="bl.parties[$any(k)].printName">
+                      <select class="form-select form-select-sm mt-1" [ngModel]="bl.parties[$any(k)].branch" (ngModelChange)="applyBranch($any(k), $event)">
+                        <option value="">---</option><option *ngFor="let c of branchesOf($any(k))" [value]="c">{{ c }}</option></select>
+                      <textarea class="form-control form-control-sm mt-1 text-uppercase" rows="5" [(ngModel)]="bl.parties[$any(k)].address"></textarea>
+                    </fieldset>
+                  </div>
+                  <div class="col-12"><label class="form-check m-0"><input class="form-check-input" type="checkbox" [(ngModel)]="bl.notifySameAsConsignee" (ngModelChange)="syncNotify()">
+                    <span class="form-check-label">NOTIFY SAME AS CONSIGNEE</span></label></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- vessel / cargo -->
+            <div class="col-lg-6">
+              <div class="bl-box h-100">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">VESSEL</label>
+                    <div class="input-group input-group-sm">
+                      <select class="form-select form-select-sm" [(ngModel)]="bl.vessel">
+                        <option value="">---SELECT---</option>
+                        <option *ngIf="bl.vessel && !hasVessel(bl.vessel)" [value]="bl.vessel">{{ bl.vessel }}</option>
+                        <option *ngFor="let v of vessels" [value]="v.vesselName">{{ v.vesselName }}{{ v.vesselImo ? ' (IMO ' + v.vesselImo + ')' : '' }}</option>
+                      </select>
+                      <button *ngIf="isDraft" class="btn btn-primary-light" type="button" title="Add vessel" (click)="openVesselModal()"><i class="ri-add-line"></i></button>
+                    </div></div>
+                  <div class="col-md-6"><label class="form-label">VOYAGE</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.voyageNo"></div>
+                  <div class="col-md-6"><label class="form-label">NO OF PACKAGES</label><input class="form-control form-control-sm" [(ngModel)]="bl.noOfPackages"></div>
+                  <div class="col-md-6"><label class="form-label">PACKAGE TYPE</label>
+                    <select class="form-select form-select-sm" [(ngModel)]="bl.packageType">
+                      <option *ngIf="bl.packageType && !packageTypes.includes(bl.packageType)" [value]="bl.packageType">{{ bl.packageType }}</option>
+                      <option *ngFor="let p of packageTypes" [value]="p">{{ p }}</option></select></div>
+                  <div class="col-md-6"><label class="form-label">GROSS WT</label><input class="form-control form-control-sm" [(ngModel)]="bl.grossWt"></div>
+                  <div class="col-md-6"><label class="form-label">NET WT</label><input class="form-control form-control-sm" [(ngModel)]="bl.netWt"></div>
+                  <div class="col-md-6"><label class="form-label">VOLUME (CBM)</label><input class="form-control form-control-sm" placeholder="ENTER Volume (Cbm)" [(ngModel)]="bl.volumeCbm"></div>
+                  <div class="col-md-6"><label class="form-label">COUNTRY OF ORIGIN</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.countryOfOrigin"></div>
+                  <div class="col-md-6"><label class="form-label">PLACE OF ISSUE</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.placeOfIssue"></div>
+                  <div class="col-md-6"><label class="form-label">DATE OF ISSUE</label><input type="date" class="form-control form-control-sm" [(ngModel)]="bl.dateOfIssue"></div>
+                  <div class="col-md-6"><label class="form-label">FREIGHT</label>
+                    <div class="input-group input-group-sm">
+                      <select class="form-select form-select-sm" style="max-width:70px" [(ngModel)]="bl.freight" (ngModelChange)="onFreightChange()"><option value="P">P</option><option value="C">C</option></select>
+                      <input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.freightText">
+                    </div></div>
+                  <div class="col-md-6"><label class="form-label">FREIGHT PAYABLE</label>
+                    <input class="form-control form-control-sm text-uppercase" list="blPayableAt" [(ngModel)]="bl.freightPayable">
+                    <datalist id="blPayableAt"><option *ngFor="let f of freightPayableAt" [value]="f"></option></datalist></div>
+                  <div class="col-md-6"><label class="form-label">CHARGES TOTAL</label><input class="form-control form-control-sm" placeholder="ENTER Charges Total" [(ngModel)]="bl.chargesTotal"></div>
+                  <div class="col-md-6"><label class="form-label">CHARGES CURRENCY</label>
+                    <select class="form-select form-select-sm" [(ngModel)]="bl.chargesCurrency"><option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select></div>
+                  <div class="col-md-6"><label class="form-label">NO OF ORIGINALS</label>
+                    <input type="number" min="0" class="form-control form-control-sm" [disabled]="!isOriginalFormat(bl.blFormat)" [(ngModel)]="bl.noOfOriginals"></div>
+                  <div class="col-md-6"><label class="form-label">COPIES <span class="fw-normal text-muted">(NON-NEGOTIABLE)</span></label>
+                    <input type="number" min="0" class="form-control form-control-sm" [disabled]="!isOriginalFormat(bl.blFormat)" [(ngModel)]="bl.copies"></div>
+                  <div class="col-12 fs-12 text-muted">BL Format <b>{{ formatLabel(bl.blFormat) }}</b> · Preview prints: <b>{{ printSummary }}</b>
+                    <span *ngIf="draftCopy"> — CONFIRM the BL to print it without the DRAFT watermark</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- other charges -->
+          <div class="d-flex align-items-center justify-content-between mt-3 mb-2" style="max-width:720px">
+            <label class="form-label m-0">OTHER CHARGES</label>
+            <button class="btn btn-sm btn-success-light" type="button" (click)="addCharge()"><i class="ri-add-circle-line me-1"></i>ADD</button>
+          </div>
+          <div class="table-responsive" style="max-width:720px">
+            <table class="table table-bordered table-sm align-middle mb-0">
+              <thead class="table-primary"><tr class="fs-11 text-uppercase"><th>Charge Desc</th><th width="160">Amount</th><th width="150" *ngIf="isDraft">Edit</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let c of bl.otherCharges; let i = index">
+                  <td><input *ngIf="c.editing" class="form-control form-control-sm text-uppercase" [(ngModel)]="c.chargeDesc"><span *ngIf="!c.editing">{{ c.chargeDesc }}</span></td>
+                  <td><input *ngIf="c.editing" type="number" class="form-control form-control-sm" [(ngModel)]="c.amount" (ngModelChange)="sumCharges()"><span *ngIf="!c.editing">{{ c.amount }}</span></td>
+                  <td *ngIf="isDraft"><div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-primary-light" type="button" (click)="c.editing = !c.editing; sumCharges()">{{ c.editing ? 'Save' : 'Edit' }}</button>
+                    <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" (click)="removeCharge(i)" title="Delete"><i class="ri-delete-bin-line"></i></button></div></td>
+                </tr>
+                <tr *ngIf="!bl.otherCharges.length"><td colspan="3" class="text-muted">No records found</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <!-- ═════════════ CONTAINER ═════════════ -->
+        <ng-container *ngIf="tab === 'CONTAINER'">
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm align-middle mb-0 text-nowrap">
+              <thead class="table-primary"><tr class="fs-11 text-uppercase">
+                <th>Container No</th><th>Container Type</th><th>Linerseal No</th><th>Customseal No</th><th>OTseal No</th>
+                <th>Doc No of Pkgs</th><th>Doc Gross Wt</th><th>Doc Net Wt</th><th>Doc Volume</th><th *ngIf="isDraft"></th></tr></thead>
+              <tbody>
+                <tr *ngFor="let c of bl.containers; let i = index">
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="c.contNo"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" style="width:90px" [(ngModel)]="c.contType"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="c.linerSealNo"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="c.customSealNo"></td>
+                  <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="c.otSealNo"></td>
+                  <td><input class="form-control form-control-sm" style="width:90px" [(ngModel)]="c.docNoOfPkgs"></td>
+                  <td><input class="form-control form-control-sm" style="width:100px" [(ngModel)]="c.docGrossWt"></td>
+                  <td><input class="form-control form-control-sm" style="width:100px" [(ngModel)]="c.docNetWt"></td>
+                  <td><input class="form-control form-control-sm" style="width:90px" [(ngModel)]="c.docVolume"></td>
+                  <td *ngIf="isDraft">
+                    <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" (click)="removeContainer(i)" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                  </td>
+                </tr>
+                <tr *ngIf="!bl.containers.length"><td colspan="10" class="text-muted">No records found</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-2" *ngIf="isDraft">
+            <button class="btn btn-sm btn-light" type="button" (click)="addContainer()"><i class="ri-add-line me-1"></i>Add Container</button>
+            <button class="btn btn-sm btn-light" type="button" (click)="copyContainerTotals()" title="Packages, weights and volume on BL MAIN from these rows"><i class="ri-calculator-line me-1"></i>Totals to BL Main</button>
+          </div>
+
+          <div class="bl-box mt-3">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">BL FORMAT</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.blFormat" (ngModelChange)="onFormatChange()" [disabled]="!isDraft">
+                  <option *ngFor="let f of blFormats" [value]="f.value">{{ f.label }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">ORIGINAL SEAL</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.originalSeal"><option value="">---SELECT---</option>
+                  <option *ngIf="bl.originalSeal && !sealClauses.includes(bl.originalSeal)" [value]="bl.originalSeal">{{ bl.originalSeal }}</option>
+                  <option *ngFor="let s of sealClauses" [value]="s">{{ s }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">ADDITIONAL SEAL</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.additionalSeal"><option value="">---SELECT---</option>
+                  <option *ngIf="bl.additionalSeal && !sealClauses.includes(bl.additionalSeal)" [value]="bl.additionalSeal">{{ bl.additionalSeal }}</option>
+                  <option *ngFor="let s of sealClauses" [value]="s">{{ s }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">OTHER SEAL</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.otherSeal"><option value="">---SELECT---</option>
+                  <option *ngIf="bl.otherSeal && !sealClauses.includes(bl.otherSeal)" [value]="bl.otherSeal">{{ bl.otherSeal }}</option>
+                  <option *ngFor="let s of sealClauses" [value]="s">{{ s }}</option></select></div>
+
+              <div class="col-md-3"><label class="form-label">INVOICE NO</label><input class="form-control form-control-sm text-uppercase" placeholder="ENTER Invoice No" [(ngModel)]="bl.invoiceNo"></div>
+              <div class="col-md-3"><label class="form-label">INVOICE DATE</label><input type="date" class="form-control form-control-sm" [(ngModel)]="bl.invoiceDate"></div>
+              <div class="col-md-3"><label class="form-label">SB NO</label><input class="form-control form-control-sm text-uppercase" placeholder="ENTER Sb No" [(ngModel)]="bl.sbNo"></div>
+              <div class="col-md-3"><label class="form-label">SB DATE</label><input type="date" class="form-control form-control-sm" [(ngModel)]="bl.sbDate"></div>
+
+              <div class="col-md-3"><label class="form-label">RELEASE TYPE</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bl.releaseType"><option value="">---SELECT---</option><option *ngFor="let r of releaseTypes" [value]="r">{{ r }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">IEC CODE</label><input class="form-control form-control-sm text-uppercase" placeholder="ENTER Iec Code" [(ngModel)]="bl.iecCode"></div>
+              <div class="col-md-3"><label class="form-label">PO NO</label><input class="form-control form-control-sm text-uppercase" placeholder="ENTER Po No" [(ngModel)]="bl.poNo"></div>
+              <div class="col-md-3"><label class="form-label">NO OF CONTAINER</label><input class="form-control form-control-sm text-uppercase" [(ngModel)]="bl.noOfContainer"></div>
+
+              <div class="col-md-3 d-flex align-items-end"><label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="bl.shippedOnBoard"><span class="form-check-label">SHIPPED ON BOARD</span></label></div>
+              <div class="col-md-3"><label class="form-label">SHIPPED ON BOARD DATE</label><input type="date" class="form-control form-control-sm" [disabled]="!bl.shippedOnBoard" [(ngModel)]="bl.shippedOnBoardDate"></div>
+              <div class="col-md-3"><label class="form-label">TOTAL SHIPMENT DESC</label><textarea class="form-control form-control-sm" rows="2" placeholder="ENTER Total Shipment Desc" [(ngModel)]="bl.totalShipmentDesc"></textarea></div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- ═════════════ BL DESCRIPTION ═════════════ -->
+        <ng-container *ngIf="tab === 'DESCRIPTION'">
+          <div class="bl-box">
+            <label class="form-label">DESCRIPTION</label>
+            <textarea class="form-control form-control-sm bl-mono" rows="9" [readonly]="bl.freeze" [(ngModel)]="bl.description"></textarea>
+            <div class="d-flex align-items-center flex-wrap gap-4 mt-2 mb-3">
+              <span class="fw-semibold fs-12" [class.text-danger]="count(bl.description) > TEXT_LIMIT">CHARACTER : {{ count(bl.description) }}</span>
+              <span class="fw-semibold fs-12">CHARACTER LIMIT : {{ TEXT_LIMIT }}</span>
+              <button class="btn btn-sm btn-primary" type="button" (click)="openAnnexure()">ANNEXURE DESCRIPTION<span *ngIf="bl.annexure"> ✓</span></button>
+              <span class="ms-auto d-flex gap-3">
+                <label class="form-check m-0" title="Lock the description and container info"><input class="form-check-input" type="checkbox" [(ngModel)]="bl.freeze"><span class="form-check-label">FREEZE</span></label>
+                <label class="form-check m-0" title="One line per container"><input class="form-check-input" type="checkbox" [(ngModel)]="bl.containerFormat" (ngModelChange)="!bl.freeze && buildContainerInfo()"><span class="form-check-label">CONTAINER FORMAT</span></label>
+              </span>
+            </div>
+
+            <label class="form-label d-flex align-items-center">CONTAINER INFO
+              <button *ngIf="isDraft && !bl.freeze" class="btn btn-sm btn-light ms-auto py-0" type="button" (click)="buildContainerInfo()"><i class="ri-refresh-line me-1"></i>Refresh from containers</button></label>
+            <textarea class="form-control form-control-sm bl-mono mb-3" rows="6" [readonly]="bl.freeze" [(ngModel)]="bl.containerInfo"></textarea>
+
+            <label class="form-label">MARKS &amp; NOS</label>
+            <textarea class="form-control form-control-sm bl-mono" rows="5" [(ngModel)]="bl.marksAndNos"></textarea>
+            <div class="d-flex gap-4 mt-2 mb-3">
+              <span class="fw-semibold fs-12" [class.text-danger]="count(bl.marksAndNos) > TEXT_LIMIT">CHARACTER : {{ count(bl.marksAndNos) }}</span>
+              <span class="fw-semibold fs-12">CHARACTER LIMIT : {{ TEXT_LIMIT }}</span>
+            </div>
+
+            <label class="form-label">SHIPMENT TERM</label>
+            <textarea class="form-control form-control-sm bl-mono" rows="4" [(ngModel)]="bl.shipmentTerm"></textarea>
+          </div>
+        </ng-container>
+        </fieldset>
+
+        <!-- ═════════════ HISTORY ═════════════ -->
+        <div *ngIf="tab === 'HISTORY'" class="table-responsive">
+          <table class="table table-bordered text-nowrap align-middle">
+            <thead class="table-primary"><tr><th>Action</th><th>Field</th><th>Old Value</th><th>New Value</th><th>Changed By</th><th>Changed Date</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let h of history"><td><span class="badge" [ngClass]="historyClass(h.actionKey)">{{ h.action }}</span></td><td>{{ h.field }}</td><td class="text-wrap">{{ h.oldValue }}</td><td class="text-wrap">{{ h.newValue }}</td><td>{{ h.changedBy }}</td><td>{{ h.changedDate | date:'dd-MM-yyyy HH:mm' }}</td></tr>
+              <tr *ngIf="!history.length"><td colspan="6" [class.text-danger]="historyError" [class.text-muted]="!historyError">{{ historyError || 'No records found' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button *ngIf="isDraft" class="btn btn-sm btn-danger-light me-auto" type="button" (click)="deleteDraft()"><i class="ri-delete-bin-line me-1"></i>Delete Draft</button>
+        <button *ngIf="isDraft" class="btn btn-sm btn-light" type="button" (click)="refreshFromBooking()" title="Copy the booking's details into this BL again (BL No and Ref are kept)"><i class="ri-refresh-line me-1"></i>Refresh from Booking</button>
+        <button *ngIf="!isDraft" class="btn btn-sm btn-warning-light me-auto" type="button" (click)="openRevert()"><i class="ri-arrow-go-back-line me-1"></i>Revert to Draft</button>
+        <button *ngIf="isDraft" class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="update()"><i class="ri-save-line me-1"></i>UPDATE</button>
+        <button class="btn btn-sm btn-primary" type="button" (click)="preview()" [title]="'Prints: ' + printSummary"><i class="ri-printer-line me-1"></i>PREVIEW <span class="opacity-75">({{ printMode }}{{ draftCopy ? ' · DRAFT' : '' }})</span></button>
+        <button class="btn btn-sm btn-primary" type="button" (click)="previewXls()"><i class="ri-file-excel-2-line me-1"></i>PREVIEW XLS</button>
+        <button *ngIf="isDraft" class="btn btn-sm btn-success" type="button" [disabled]="isSaving" (click)="confirm()"><i class="ri-checkbox-circle-line me-1"></i>CONFIRM</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="closeBl()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Annexure description -->
+<div class="modal fade" id="blAnnexureModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">ANNEXURE DESCRIPTION — {{ bl?.blNo }}</h6><button type="button" class="btn-close" (click)="closeAnnexure()"></button></div>
+      <div class="modal-body text-start">
+        <p class="text-muted fs-12 mb-2">Printed on an extra page after the BL. The BL itself says "CONTINUED ON ATTACHED ANNEXURE".</p>
+        <textarea class="form-control bl-mono" rows="14" [readonly]="!isDraft" [(ngModel)]="annexureDraft"></textarea>
+        <div class="fs-12 mt-1 text-muted">CHARACTER : {{ count(annexureDraft) }}</div>
+      </div>
+      <div class="modal-footer">
+        <button *ngIf="isDraft" class="btn btn-sm btn-primary" type="button" (click)="saveAnnexure()">OK</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeAnnexure()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Vessel (opens over the BL popup — same as the booking's) -->
+<div class="modal fade" id="blVesselModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">Vessel</h6>
+        <button type="button" class="btn-close" (click)="closeVessel()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Vessel Code</label>
+            <input class="form-control form-control-sm" [(ngModel)]="vesselEdit.vesselCode" maxlength="20"></div>
+          <div class="col-md-6"><label class="form-label">Vessel Name <i class="ri-map-pin-2-fill text-primary"></i> <span class="text-danger">*</span></label>
+            <input class="form-control form-control-sm" [(ngModel)]="vesselEdit.vesselName"></div>
+          <div class="col-md-6"><label class="form-label">Vessel IMO</label>
+            <input class="form-control form-control-sm" [(ngModel)]="vesselEdit.vesselImo" maxlength="7" inputmode="numeric" placeholder="7 digits"></div>
+          <div class="col-md-6"><label class="form-label">Liner</label>
+            <app-company-picker [(ngModel)]="vesselEdit.liner" [companies]="companiesOf('LINER')" [showAdd]="false"></app-company-picker></div>
+          <div class="col-12"><label class="form-label">Description</label>
+            <textarea class="form-control form-control-sm" rows="3" [(ngModel)]="vesselEdit.description"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSavingVessel" (click)="saveVessel()">
+          <i class="ri-save-line me-1"></i>{{ isSavingVessel ? 'Saving...' : 'Save' }}</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="closeVessel()"><i class="ri-close-circle-line me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Revert to draft -->
+<div class="modal fade" id="blRevertModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Revert BL {{ bl?.blNo }} to draft</h6><button type="button" class="btn-close" (click)="closeRevert()"></button></div>
+      <div class="modal-body text-start">
+        <p class="mb-2 text-muted">The BL becomes editable again and needs to be confirmed again.</p>
+        <label class="form-label">Reason <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="3" [(ngModel)]="revertReason"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-warning" type="button" (click)="doRevert()">Revert to Draft</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeRevert()">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ BL changes → booking? (after Update / Confirm) ═════════════ -->
+<div class="modal fade" id="blBookingSyncModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">Update the booking too?</h6>
+        <button type="button" class="btn-close" (click)="skipBookingUpdate()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <p class="mb-2">These BL details are different from booking <b>{{ bl?.bookingNo }}</b>. Tick the ones to copy to the booking:</p>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th width="40"><input class="form-check-input" type="checkbox" [checked]="pickedDiff.length === bookingDiff.length" (change)="toggleAllDiff($any($event.target).checked)"></th>
+                <th>Field</th><th>In the booking now</th><th>In the BL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let x of bookingDiff">
+                <td><input class="form-check-input" type="checkbox" [(ngModel)]="x.pick"></td>
+                <td class="fw-semibold text-nowrap">{{ x.label }}</td>
+                <td class="text-muted sync-val">{{ x.booking || '—' }}</td>
+                <td class="sync-val">{{ x.bl }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-muted fs-11 mt-2">Not now leaves the booking as it is. You'll be asked again the next time you save this BL.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="applyingToBooking || !pickedDiff.length" (click)="applyBookingUpdate()">
+          <i class="ri-refresh-line me-1"></i>{{ applyingToBooking ? 'Updating…' : 'Update Booking (' + pickedDiff.length + ')' }}</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="skipBookingUpdate()">Not now</button>
+      </div>
+    </div>
+  </div>
+</div>

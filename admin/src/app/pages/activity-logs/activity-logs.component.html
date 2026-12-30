@@ -1,0 +1,166 @@
+<!-- Loader -->
+<div id="loader" *ngIf="isLoading">
+  <img src="../assets/media/loader.svg" alt="Loading...">
+</div>
+
+<!-- Main Content -->
+<div *ngIf="!isLoading" class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="row">
+      <div class="card custom-card">
+
+        <div class="card-header justify-content-between d-flex align-items-center">
+          <div class="card-title"> Activity Logs </div>
+        </div>
+
+        <!-- ===== Filters ===== -->
+        <div class="card-body border-bottom">
+          <div class="row g-3">
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Module</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.module" (change)="loadLogs(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let m of modules" [value]="m">{{ m }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Action</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.action" (change)="loadLogs(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let a of actions" [value]="a">{{ a }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Employee</label>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="config.employeeId" (change)="loadLogs(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let e of employees" [value]="e.id">{{ e.name }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Date From</label>
+              <input type="date" class="form-control form-control-sm"
+                     [(ngModel)]="config.dateFrom" (change)="loadLogs(false)">
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Date To</label>
+              <input type="date" class="form-control form-control-sm"
+                     [(ngModel)]="config.dateTo" (change)="loadLogs(false)">
+            </div>
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Search</label>
+              <input type="text" class="form-control form-control-sm" placeholder="Description..."
+                     [(ngModel)]="config.search" (keyup)="loadLogs(false)">
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button (click)="loadLogs(true)" class="btn btn-sm btn-primary-light">
+              Search <i class="ri-search-line ms-1 align-middle"></i>
+            </button>
+            <button (click)="clearFilters()" class="btn btn-sm btn-warning-light">
+              Clear <i class="ri-close-circle-line ms-1 align-middle"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== Table ===== -->
+        <div class="card-body p-0">
+          <div class="table-responsive">
+
+            <div class="row" style="width: 80%">
+              <div style="padding: 15px 12px;" class="dataTables_length">
+                <label style="font-weight: normal; text-align: left; white-space: nowrap;"> Show
+                  <select [(ngModel)]="config.limit" (change)="loadLogs(false)"
+                          style="width: auto; display: inline-block;"
+                          class="form-select form-select-sm">
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select> entries
+                </label>
+              </div>
+            </div>
+
+            <table class="table text-nowrap">
+              <thead class="table-primary">
+                <tr>
+                  <th width="10">S.No</th>
+                  <th>Date &amp; Time</th>
+                  <th>Employee</th>
+                  <th>Module</th>
+                  <th>Action</th>
+                  <th>Description</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let x of logs; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ x.createdAt | date:'dd-MM-yyyy HH:mm:ss' }}</td>
+                  <td>{{ x.employeeName }}</td>
+                  <td><span class="badge bg-light text-default">{{ x.module }}</span></td>
+                  <td>
+                    <span class="badge"
+                          [ngClass]="{
+                            'bg-success-transparent':   x.action === 'CREATE' || x.action === 'LOGIN',
+                            'bg-primary-transparent':   x.action === 'UPDATE' || x.action === 'UPLOAD',
+                            'bg-danger-transparent':    x.action === 'DELETE',
+                            'bg-info-transparent':      x.action === 'VIEW'   || x.action === 'OPEN',
+                            'bg-warning-transparent':   x.action === 'SEARCH'
+                          }">{{ x.action }}</span>
+                  </td>
+                  <td class="text-wrap" style="max-width: 420px;">{{ x.description }}</td>
+                  <td class="text-muted fs-13">{{ x.ip }}</td>
+                </tr>
+                <tr *ngIf="!logs.length">
+                  <td colspan="7" class="text-muted">No records found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== Footer / Pagination ===== -->
+        <div class="card-footer">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="text-nowrap"> Showing {{ firstEntry }}–{{ lastEntry }} of {{ config.totalItems }} Entries
+              <i class="bi bi-arrow-right ms-2 fw-semibold"></i>
+            </div>
+            <div class="ms-auto">
+              <nav aria-label="Page navigation" class="pagination-style-4">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="config.currentPage === 1">
+                    <a class="page-link" href="javascript:void(0);"
+                       (click)="pageChanged(config.currentPage - 1)">Prev</a>
+                  </li>
+                  <li *ngFor="let page of getPages()" class="page-item"
+                      [class.active]="page === config.currentPage" [class.disabled]="page === '…'">
+                    <a class="page-link" href="javascript:void(0);" (click)="pageChanged(page)">{{ page }}</a>
+                  </li>
+                  <li class="page-item" [class.disabled]="config.currentPage === getTotalPages()">
+                    <a class="page-link" href="javascript:void(0);"
+                       (click)="pageChanged(config.currentPage + 1)">Next</a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

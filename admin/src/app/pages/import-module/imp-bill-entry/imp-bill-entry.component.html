@@ -1,0 +1,91 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Bill Of Entry</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Imports</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Bill Of Entry</li>
+        </ol></nav>
+      </div>
+    </div>
+
+    <div class="card custom-card">
+      <div class="card-body border-bottom">
+        <div class="row g-3">
+          <div class="col-md-3 col-lg-2"><label class="form-label">BE No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.beNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.bookingNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">IGM No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.igmNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">MBL No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.mblNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">HBL No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.hblNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Consignee</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.consignee" (keyup)="load()"></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">Clearance Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="filter.clearanceType" (change)="load(true)">
+              <option value="">---SELECT---</option><option *ngFor="let c of clearanceTypes" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="filter.shipmentType" (change)="load(true)">
+              <option value="">---SELECT---</option><option *ngFor="let s of shipmentTypes" [value]="s.value">{{ s.label }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">BE From Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.dateFrom" (change)="load(true)"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">BE To Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.dateTo" (change)="load(true)"></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-sm btn-primary-light" type="button" (click)="load(true)">Search <i class="ri-search-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-warning-light" type="button" (click)="clear()">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-success-light" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+        </div>
+      </div>
+
+      <div class="card-header"><div class="card-title">{{ rows.length }} Bill{{ rows.length === 1 ? '' : 's' }} Of Entry</div></div>
+      <div class="px-3 pt-2 text-muted fs-12">Bills of entry are entered in <b>Booking IMP → Bill Of Entry</b> tab. Click <i class="ri-external-link-line"></i> to open the booking.</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th width="60">Open</th><th>BE No</th><th>BE Date</th><th>Booking No</th><th>Shipment Type</th><th>Consignee</th><th>IGM No</th>
+                <th>MBL No</th><th>HBL No</th><th>Clearance Type</th><th class="text-end">Ass Value</th><th class="text-end">Duty</th><th>Out Of Charge</th><th>Clearance Staff</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="14" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let r of shown">
+                  <td><button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" title="Open booking" (click)="openBooking(r)"><i class="ri-external-link-line"></i></button></td>
+                  <td class="fw-semibold">{{ r.beNo || '—' }}</td>
+                  <td>{{ r.beDate | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ r.bookingNo || 'NOT CONFIRMED' }}</td>
+                  <td>{{ shipLabel(r.shipmentType) }}</td>
+                  <td>{{ r.consignee }}</td>
+                  <td>{{ r.igmNo }}</td>
+                  <td>{{ r.mblNo }}</td>
+                  <td>{{ r.hblNo }}</td>
+                  <td>{{ r.clearanceType }}</td>
+                  <td class="text-end">{{ r.assValue }}</td>
+                  <td class="text-end">{{ r.dutyAmount }}</td>
+                  <td>{{ r.outOfCharge | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ r.clearanceStaff }}</td>
+                </tr>
+                <tr *ngIf="!shown.length"><td colspan="14" class="text-center text-muted py-4">No records found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2" *ngIf="rows.length > pageSize">
+        <div>Page {{ page }} of {{ totalPages }}</div>
+        <nav class="ms-auto pagination-style-4"><ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="page === 1"><a class="page-link" href="javascript:void(0)" (click)="go(page - 1)">Prev</a></li>
+          <li class="page-item" [class.disabled]="page === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(page + 1)">Next</a></li>
+        </ul></nav>
+      </div>
+    </div>
+  </div>
+</div>

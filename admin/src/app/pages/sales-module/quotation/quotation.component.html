@@ -1,0 +1,1126 @@
+<!-- Loader -->
+<div id="loader" *ngIf="isLoading">
+  <img src="assets/media/loader.svg" alt="Loading...">
+</div>
+
+<div *ngIf="!isLoading" class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="row">
+      <div class="card custom-card">
+
+        <div class="card-header justify-content-between list-head">
+          <div class="card-title">Quotation Listing</div>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Quotation no" title="Quotation no" [(ngModel)]="config.quotationNo" (keyup)="loadQuotations(false)">
+            <input type="date" class="form-control form-control-sm" title="Quotation From Date" [(ngModel)]="config.dateFrom" (change)="loadQuotations(false)">
+            <input type="date" class="form-control form-control-sm" title="Quotation To Date" [(ngModel)]="config.dateTo" (change)="loadQuotations(false)">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#listFilters_quot" aria-expanded="false" title="More filters"><i class="ri-filter-3-line me-1 align-middle"></i>Filters</button>
+            <button (click)="openQuotation()" class="btn btn-sm btn-success-light">Add <i class="ri-add-line ms-1 align-middle"></i></button>
+            <button (click)="loadQuotations(true)" class="btn btn-sm btn-primary-light">Search <i class="ri-search-line ms-1 align-middle"></i></button>
+            <button (click)="clearFilters()" class="btn btn-sm btn-warning-light">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+            <button class="btn btn-sm btn-danger-light" [disabled]="!selectedIds.size" (click)="openDeleteSelected()">
+              Delete Selected ({{ selectedIds.size }}) <i class="ri-delete-bin-line ms-1 align-middle"></i>
+            </button>
+          
+          </div>
+        </div>
+
+        <!-- ===== Filters ===== -->
+        <div class="card-body border-bottom collapse list-filters" id="listFilters_quot">
+          <div class="row g-3">
+
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Quotation Ref</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="config.quotationRef" (keyup)="loadQuotations(false)">
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Contact Name</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="config.contactName" (keyup)="loadQuotations(false)">
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Shipment Type</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.shipmentType" (change)="loadQuotations(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let s of shipmentTypes" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Shipment Term</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.shipmentTerm" (change)="loadQuotations(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let s of shipmentTerms" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Status</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.status" (change)="loadQuotations(false)">
+                <option value="null">---SELECT---</option>
+                <option value="1">Open</option>
+                <option value="0">Closed</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Customer Type</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.customerType" (change)="loadQuotations(false)">
+                <option value="">-- Select --</option>
+                <option value="EXISTING_COMPANY">Existing Company</option>
+                <option value="NEW_COMPANY">New Company</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Quotation Type</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.quotationType" (change)="loadQuotations(false)">
+                <option value="">-- Select --</option>
+                <option value="NORMAL">Normal</option>
+                <option value="DETAILED">Detailed</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+              <label class="form-label">Template</label>
+              <select class="form-select form-select-sm" [(ngModel)]="config.template" (change)="loadQuotations(false)">
+                <option value="">---SELECT---</option>
+                <option *ngFor="let t of templates" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ===== Table ===== -->
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <div class="row" style="width: 80%">
+              <div style="padding: 15px 12px;" class="dataTables_length">
+                <label style="font-weight: normal; white-space: nowrap;"> Show
+                  <select [(ngModel)]="config.limit" (change)="loadQuotations(false)" style="width: auto; display: inline-block;" class="form-select form-select-sm">
+                    <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
+                  </select> entries
+                </label>
+              </div>
+            </div>
+
+            <table class="table text-nowrap">
+              <thead class="table-primary">
+                <tr>
+                  <th width="40"><input class="hdsaegr" type="checkbox" [checked]="isAllSelected()" (change)="toggleAll($event)"/></th>
+                  <th width="10">S.No</th>
+                  <th>Quotation No</th>
+                  <th>Quotation Date</th>
+                  <!-- <th>Quotation Type</th>
+                  <th>Sales Contact</th> -->
+                  <th>Company</th>
+                  <!-- <th>Contact Name</th> -->
+                  <!-- <th>Shipment Type</th>
+                  <th>Shipment Term</th> -->
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let x of quotations; let i = index">
+                  <td><input class="hdsaegr" type="checkbox" [checked]="selectedIds.has(x.id)" (change)="toggleOne(x.id, $event)" /></td>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ x.quotationNo }}</td>
+                  <td>{{ x.quotationDate | date:'dd-MM-yyyy' }}</td>
+                  <!-- <td>{{ x.quotationType }}</td>
+                  <td>{{ x.salesContact }}</td> -->
+                  <td>{{ x.company }}</td>
+                  <!-- <td>{{ x.contactName }}</td> -->
+                  <!-- <td>{{ x.shipmentType }}</td>
+                  <td>{{ x.shipmentTerm }}</td> -->
+                  <td>{{ x.originPort }}</td>
+                  <td>{{ x.destinationPort }}</td>
+                  <td>
+                    <span *ngIf="x.status == 0" class="badge bg-danger-transparent">Closed</span>
+                    <span *ngIf="x.status == 1" class="badge bg-success-transparent">Open</span>
+                  </td>
+                  <td>
+                    <div class="hstack justify-content-center gap-2 fs-15">
+                      <button (click)="editQuotation(x)" type="button" class="btn btn-icon btn-sm btn-success-transparent rounded-pill" title="Edit"><i class="ri-edit-line"></i></button>
+                      <button (click)="deleteQuotation(x.id)" type="button" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!quotations.length"><td colspan="15" class="text-muted">No records found</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== Footer / Pagination ===== -->
+        <div class="card-footer">
+          <div class="d-flex align-items-center">
+            <div> Showing {{ quotations.length }} Entries of {{ config.totalItems }} <i class="bi bi-arrow-right ms-2 fw-semibold"></i></div>
+            <div class="ms-auto">
+              <nav aria-label="Page navigation" class="pagination-style-4">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="config.currentPage === 1"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage - 1)">Prev</a></li>
+                  <li *ngFor="let page of getPages()" class="page-item" [class.active]="page === config.currentPage"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(page)">{{ page }}</a></li>
+                  <li class="page-item" [class.disabled]="config.currentPage === getTotalPages()"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage + 1)">Next</a></li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- QUOTATION DETAIL MODAL                                       -->
+<!-- ============================================================ -->
+<div class="modal fade" id="quotationModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content modal-content-demo">
+
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">Quotation Details</h6>
+        <button type="button" class="btn-close" aria-label="Close" data-bs-dismiss="modal" (click)="closeQuotation()"></button>
+      </div>
+
+      <div class="modal-body text-start" [formGroup]="quotation">
+
+        <ul class="nav nav-pills mb-0 gap-2" id="quotationTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light active" id="qmain-tab" data-bs-toggle="tab" data-bs-target="#qmain-tab-pane" type="button" role="tab" aria-selected="true">Quotation Main</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light" id="qprogress-tab" data-bs-toggle="tab" data-bs-target="#qprogress-tab-pane" type="button" role="tab" tabindex="-1">Progress Updates</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light" id="qattachments-tab" data-bs-toggle="tab" data-bs-target="#qattachments-tab-pane" type="button" role="tab" tabindex="-1">Attachments</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link bg-light" id="qhistory-tab" data-bs-toggle="tab" data-bs-target="#qhistory-tab-pane" type="button" role="tab" tabindex="-1">History</button>
+          </li>
+        </ul>
+
+        <div class="tab-content border rounded-bottom" id="quotation-tabs-content">
+
+          <!-- TAB 1: QUOTATION MAIN -->
+          <div class="tab-pane p-0 border-0 active show mt-3" id="qmain-tab-pane" role="tabpanel" tabindex="0">
+
+            <!-- Customer Details -->
+            <div class="card-header fyjyj text-white py-1"><div class="card-title text-white fs-13 text-uppercase m-2">Customer Details</div></div>
+            <div class="p-3 border-bottom">
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label">Customer Type</label>
+                  <select formControlName="customerType" class="form-select">
+                    <option value="EXISTING_COMPANY">Existing Company</option>
+                    <option value="NEW_COMPANY">New Company</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Company <span class="text-danger">*</span></label>
+                  <!-- Company Master: pick one, or "+" to add a new company -->
+                  <app-company-picker formControlName="company" [companies]="companies" placeholder="Select / type company"
+                                      (picked)="onCompanyPicked($event)" (add)="addCompany()"></app-company-picker>
+                  <small class="text-warning" *ngIf="quotation.value.company && !quotedCompany()">Not in Company Master — click + to add it</small>
+                </div>
+                <div class="col-md-3"><label class="form-label">Branch</label>
+                  <select *ngIf="quotedCompany(); else branchText" formControlName="branch" class="form-select" (change)="onBranchPicked()">
+                    <option value="">---SELECT---</option>
+                    <option *ngFor="let b of companyBranches()" [value]="b">{{ b }}</option>
+                  </select>
+                  <ng-template #branchText><input type="text" formControlName="branch" class="form-control" placeholder="Branch"></ng-template>
+                </div>
+                <div class="col-md-3"><label class="form-label">Contact</label><input type="text" formControlName="contactName" class="form-control" placeholder="Contact"></div>
+                <div class="col-md-3"><label class="form-label">Email</label><input type="email" formControlName="email" class="form-control" placeholder="Enter Email" (keyup)="searchEnquiry('email', $event)"></div>
+                <div class="col-md-3"><label class="form-label">Designation</label><input type="text" formControlName="designation" class="form-control" placeholder="Enter Job Title"></div>
+                <div class="col-md-3"><label class="form-label">Mobile</label><input type="tel" #mobileInput class="form-control" placeholder="81234 56789" (keyup)="searchEnquiry('mobile', $event)"></div>
+                <div class="col-md-3"><label class="form-label">Landline</label><input type="text" formControlName="landline" class="form-control" placeholder="Enter Landline"></div>
+                <div class="col-md-12"><label class="form-label">Address</label><textarea formControlName="address" class="form-control" rows="2" placeholder="Enter Address"></textarea></div>
+              </div>
+            </div>
+
+            <!-- Quotation Details -->
+            <div class="card-header fyjyj text-white py-1"><div class="card-title text-white fs-13 text-uppercase m-2">Quotation Details</div></div>
+            <div class="p-3 border-bottom">
+              <div class="row g-3">
+                <div class="col-md-3"><label class="form-label">Quotation No</label><input type="text" formControlName="quotationNo" class="form-control egrer" readonly placeholder="Auto-generated on save"></div>
+                <div class="col-md-3"><label class="form-label">Quotation DT</label><input type="date" formControlName="quotationDate" class="form-control"></div>
+                <div class="col-md-3"><label class="form-label">Quotation Ref</label><input type="text" formControlName="quotationRef" class="form-control" placeholder="Enter Quotation Ref"></div>
+                <div class="col-md-3">
+                  <label class="form-label">Applicable To <span class="text-danger">*</span></label>
+                  <select #applicableSelect multiple class="form-select">
+                    <option *ngFor="let a of applicableToOptions" [value]="a">{{ a }}</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label d-block">Quotation Type</label>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" formControlName="quotationType" value="NORMAL" id="qtNormal">
+                    <label class="form-check-label" for="qtNormal">Normal</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" formControlName="quotationType" value="DETAILED" id="qtDetailed">
+                    <label class="form-check-label" for="qtDetailed">Detailed</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Sales Contact <span class="text-danger">*</span></label>
+                  <select formControlName="salesContact" class="form-select"><option value="">---SELECT---</option><option *ngFor="let s of salesContacts" [value]="s">{{ s }}</option></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Pricing Executive</label>
+                  <select formControlName="pricingExecutive" class="form-select"><option value="">Select</option><option *ngFor="let s of salesContacts" [value]="s">{{ s }}</option></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Status</label>
+                  <select formControlName="status" class="form-select"><option value="1">Open</option><option value="0">Closed</option></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shipment Details -->
+            <div class="card-header fyjyj text-white py-1"><div class="card-title text-white fs-13 text-uppercase m-2">Shipment Details</div></div>
+            <div class="p-3 border-bottom">
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label">Shipment Type <span class="text-danger">*</span></label>
+                  <select formControlName="shipmentType" class="form-select" (change)="onShipmentTypeChange()">
+                    <option value="">---SELECT---</option>
+                    <option *ngFor="let s of shipmentTypes" [value]="s">{{ s }}</option>
+                  </select>
+                </div>
+                <div class="col-md-3"><label class="form-label">Place Of Receipt</label><app-port-picker size="" formControlName="placeOfReceipt" placeholder="Place Of Receipt"></app-port-picker></div>
+                <div class="col-md-3"><label class="form-label">Origin Port <span class="text-danger">*</span></label><app-port-picker size="" formControlName="originPort" [mode]="(quotation.value.shipmentType || '').includes('AIR') ? 'air' : 'sea'" placeholder="Origin Port"></app-port-picker></div>
+                <div class="col-md-3"><label class="form-label">Destination Port <span class="text-danger">*</span></label><app-port-picker size="" formControlName="destinationPort" [mode]="(quotation.value.shipmentType || '').includes('AIR') ? 'air' : 'sea'" placeholder="Destination Port"></app-port-picker></div>
+                <div class="col-md-3"><label class="form-label">Place Of Delivery</label><app-port-picker size="" formControlName="placeOfDelivery" placeholder="Place Of Delivery"></app-port-picker></div>
+
+                <div *ngIf="isFcl()" class="col-md-3">
+                  <label class="form-label">No Of Container</label>
+                  <div class="input-group">
+                    <input type="text" formControlName="noOfContainer" class="form-control" readonly placeholder="e.g. 1*20 GP, 2*40 HC">
+                    <button type="button" class="btn btn-primary" (click)="openContainerModal()"><i class="ri-external-link-line"></i></button>
+                  </div>
+                </div>
+
+<div *ngIf="isFcl()" class="col-md-4">
+  <label class="form-label">Package Details</label>
+  <div class="d-flex align-items-start gap-1">
+    <div class="flex-grow-1">
+      <select formControlName="packageDetails" class="form-select w-100">
+        <option value="">---SELECT---</option>
+        <option *ngIf="quotation.value.packageDetails && !hasPackageDetail(quotation.value.packageDetails)" [value]="quotation.value.packageDetails">{{ quotation.value.packageDetails }}</option>
+        <option *ngFor="let p of packageDetailsList" [value]="p">{{ p }}</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-success flex-shrink-0" [disabled]="!isFcl()"
+            (click)="addMasterOption('PACKAGE_DETAILS', 'Package Details')">
+      <i class="ri-add-circle-line"></i>
+    </button>
+  </div>
+</div>
+
+
+                <div class="col-md-3"><label class="form-label">No Of Packages</label><input type="text" formControlName="noOfPackages" class="form-control" placeholder="Enter No Of Packages"></div>
+                <div class="col-md-3">
+                  <label class="form-label">Package Type</label>
+                  <select formControlName="packageType" class="form-select"><option value="">---SELECT---</option><option *ngFor="let p of packageTypes" [value]="p">{{ p }}</option></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Shipment Term</label>
+                  <select formControlName="shipmentTerm" class="form-select"><option value="">---SELECT---</option><option *ngFor="let s of shipmentTerms" [value]="s">{{ s }}</option></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Cargo Type</label>
+                  <div class="input-group">
+                    <select formControlName="cargoType" class="form-select"><option value="">---SELECT---</option><option *ngFor="let c of cargoTypes" [value]="c">{{ c }}</option></select>
+                    <button type="button" class="btn btn-success" (click)="addMasterOption('CARGO_TYPE', 'Cargo Type')"><i class="ri-add-circle-line"></i></button>
+                  </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                  <div class="form-check"><input type="checkbox" class="form-check-input" id="qdgCargo" formControlName="dgCargo"><label class="form-check-label" for="qdgCargo">DG Cargo</label></div>
+                </div>
+
+                <div *ngIf="isFcl()" class="col-md-3">
+                  <label class="form-label">Stuffing Type</label>
+                  <select formControlName="stuffingType" class="form-select"><option value="">---SELECT---</option><option *ngFor="let s of stuffingTypes" [value]="s">{{ s }}</option></select>
+                </div>
+
+                <div class="col-md-3"><label class="form-label">WT Unit</label><select formControlName="wtUnit" class="form-select"><option *ngFor="let w of wtUnits" [value]="w">{{ w }}</option></select></div>
+                <div class="col-md-3"><label class="form-label">Net Weight</label><input type="text" formControlName="netWt" class="form-control" placeholder="Enter Net Weight"></div>
+                <div class="col-md-3"><label class="form-label">Gross WT</label><input type="text" formControlName="grossWt" class="form-control" placeholder="Enter Gross Wt"></div>
+
+                <div *ngIf="isAir()" class="col-md-3"><label class="form-label">Volumetric Weight</label><input type="text" formControlName="volumetricWeight" class="form-control" placeholder="Volumetric Weight"></div>
+                <div *ngIf="isSea()" class="col-md-3"><label class="form-label">Volume (CBM)</label><input type="text" formControlName="volumeCbm" class="form-control" placeholder="Volume (in Cbm)"></div>
+
+                <div class="col-md-3"><label class="form-label">Charge WT</label><input type="text" formControlName="chargeWt" class="form-control" placeholder="Enter Charge Wt"></div>
+
+                <div *ngIf="isAir()" class="col-md-3"><label class="form-label">Stackable</label><select formControlName="stackable" class="form-select"><option value="">---SELECT---</option><option *ngFor="let s of stackableOptions" [value]="s">{{ s }}</option></select></div>
+                <div *ngIf="isAir()" class="col-md-3"><label class="form-label">Air Liner</label><input type="text" formControlName="airLiner" class="form-control" placeholder="Air Liner"></div>
+                <div *ngIf="isAir()" class="col-md-3"><label class="form-label">Flight</label><input type="text" formControlName="flight" class="form-control" placeholder="Flight"></div>
+
+                <div *ngIf="isSea()" class="col-md-3"><label class="form-label">Liner</label>
+                  <app-company-picker formControlName="liner" [companies]="companiesOf('LINER')" [showAdd]="false" placeholder="Select Liner"></app-company-picker>
+                </div>
+                <div *ngIf="isSea()" class="col-md-3"><label class="form-label">Vessel</label>
+                  <select formControlName="vessel" class="form-select">
+                    <option value="">---SELECT---</option>
+                    <option *ngIf="quotation.value.vessel && !hasVessel(quotation.value.vessel)" [value]="quotation.value.vessel">{{ quotation.value.vessel }}</option>
+                    <option *ngFor="let v of linerVessels" [value]="v.vesselName">{{ v.vesselName }}{{ v.vesselImo ? ' (IMO ' + v.vesselImo + ')' : '' }}</option>
+                  </select>
+                </div>
+                <div *ngIf="isSea()" class="col-md-3"><label class="form-label">Voyage No</label><input type="text" formControlName="voyageNo" class="form-control" placeholder="Voyage No"></div>
+
+                <div class="col-md-3"><label class="form-label">Overseas Agent</label>
+                  <app-company-picker formControlName="overseasAgent" [companies]="companiesOf('OVERSEAS_AGENT')" [showAdd]="false" placeholder="Select Overseas Agent"></app-company-picker>
+                </div>
+                <div class="col-md-3"><label class="form-label">Party Ref</label>
+                  <app-company-picker formControlName="partyRef" [companies]="companies" [showAdd]="false" placeholder="Select Party"></app-company-picker>
+                </div>
+
+                <div class="col-md-3"><label class="form-label">Cut Off Date</label><input type="date" formControlName="cutOffDate" class="form-control"></div>
+                <div class="col-md-3"><label class="form-label">ETD</label><input type="date" formControlName="etd" class="form-control"></div>
+                <div class="col-md-3"><label class="form-label">ETA</label><input type="date" formControlName="eta" class="form-control"></div>
+                <div class="col-md-3"><label class="form-label">Transit Time</label><input type="datetime-local" formControlName="transitTime" class="form-control">
+                  <small *ngIf="transitTimeLegacy" class="text-muted">Saved earlier as: {{ transitTimeLegacy }}</small></div>
+                <div class="col-md-3"><label class="form-label">Pickup/Delivery Term</label><input type="text" formControlName="pickupDeliveryTerm" class="form-control" placeholder="Enter"></div>
+
+                <div class="col-md-3"><label class="form-label">Additional Info 1</label><input type="text" formControlName="additionalInfo1" class="form-control" placeholder="Enter Additional Info 1"></div>
+                <div class="col-md-3"><label class="form-label">Additional Info 2</label><input type="text" formControlName="additionalInfo2" class="form-control" placeholder="Enter Additional Info 2"></div>
+                <div class="col-md-3">
+                  <label class="form-label">Invoice Value</label>
+                  <div class="input-group">
+                    <input type="text" formControlName="invoiceValue" class="form-control" placeholder="Enter Invoice Value">
+                    <select formControlName="invoiceCurrency" class="form-select" style="max-width: 90px;"><option value="">---</option><option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select>
+                  </div>
+                </div>
+
+                <div class="col-md-6"><label class="form-label">Pickup Location</label><textarea formControlName="pickupLocation" class="form-control" rows="2" placeholder="Enter Pickup Location"></textarea></div>
+                <div class="col-md-6"><label class="form-label">Delivery Location</label><textarea formControlName="deliveryLocation" class="form-control" rows="2" placeholder="Enter Delivery Location"></textarea></div>
+                <div class="col-md-6"><label class="form-label">Description</label><textarea formControlName="description" class="form-control" rows="2" placeholder="Enter Description"></textarea></div>
+                <div class="col-md-6"><label class="form-label">Notes / Remarks</label><textarea formControlName="remarks" class="form-control" rows="2" placeholder="Enter Notes / Remarks"></textarea></div>
+                <div class="col-md-12"><label class="form-label">Terms &amp; Conditions</label><textarea formControlName="termsConditions" class="form-control" rows="3" placeholder="Terms & Conditions"></textarea></div>
+              </div>
+            </div>
+
+            <!-- Quotation Version -->
+            <div class="card-header fyjyj text-white py-1"><div class="card-title text-white fs-13 text-uppercase m-2">Quotation Version</div></div>
+            <div class="p-3">
+              <div class="table-responsive">
+                <table class="table text-nowrap">
+                  <thead class="table-primary">
+                    <tr><th>Version No</th><th>Version Date</th><th>Validity Date</th><th>Status</th><th>Gross Total</th><th>Remark</th><th>Approved By</th><th>Edit</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let v of versions">
+                      <td>{{ v.versionNo }}</td>
+                      <td>{{ v.versionDate | date:'dd-MM-yyyy' }}</td>
+                      <td>{{ v.validityDate | date:'dd-MM-yyyy' }}</td>
+                      <td><span class="badge bg-primary-transparent">{{ v.versionStatus }}</span></td>
+                      <td class="text-end">{{ v.grossTotal | number:'1.2-2' }}</td>
+                      <td class="text-wrap" style="max-width: 200px;">{{ v.remark }}</td>
+                      <td>{{ v.approvedBy }}</td>
+                      <td><button (click)="openVersion(v)" type="button" class="btn btn-icon btn-sm btn-primary-transparent rounded-pill"><i class="ri-edit-line"></i></button></td>
+                    </tr>
+                    <tr *ngIf="!versions.length"><td colspan="8" class="text-muted">No records found</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="d-flex justify-content-end mt-2">
+                <button class="btn btn-sm btn-success" (click)="openVersion()"><i class="ri-add-circle-line me-1 align-middle"></i>ADD</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PROGRESS UPDATES -->
+          <div class="tab-pane p-3 border-0" id="qprogress-tab-pane" role="tabpanel" tabindex="0">
+            <div class="table-responsive">
+              <table class="table text-nowrap">
+                <thead class="table-primary"><tr><th>Follow Type</th><th>Call Date</th><th>Created By</th><th>Followup Date</th><th>In Time</th><th>Out Time</th><th>Remarks</th><th>View</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let u of progressUpdates">
+                    <td>{{ u.followType }}</td><td>{{ u.visitDate | date:'dd-MM-yyyy' }}</td><td>{{ u.createdBy }}</td>
+                    <td>{{ u.nextFollowupDate | date:'dd-MM-yyyy' }}</td><td>{{ u.inTime }}</td><td>{{ u.outTime }}</td>
+                    <td class="text-wrap" style="max-width: 250px;">{{ u.callActivity }}</td>
+                    <td><button (click)="openFollowUp(u)" type="button" class="btn btn-icon btn-sm btn-primary-transparent rounded-pill"><i class="ri-eye-line"></i></button></td>
+                  </tr>
+                  <tr *ngIf="!progressUpdates.length"><td colspan="8" class="text-muted">No records found</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-end mt-2"><button class="btn btn-sm btn-success" (click)="openFollowUp()"><i class="ri-add-circle-line me-1 align-middle"></i>ADD</button></div>
+          </div>
+
+          <!-- TAB 3: ATTACHMENTS -->
+          <div class="tab-pane p-3 border-0" id="qattachments-tab-pane" role="tabpanel" tabindex="0">
+            <div class="d-flex gap-2 mb-4 align-items-center">
+              <input type="file" class="form-control" (change)="onAttachmentChange($event)">
+              <button class="btn btn-primary flex-shrink-0" (click)="uploadAttachment()" [disabled]="!pendingAttachment"><i class="ri-upload-2-line"></i> Upload</button>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <div *ngFor="let f of attachments" class="d-flex align-items-center p-2 border bg-white rounded">
+                <div class="me-0"><span class="avatar avatar-md svg-primary text-primary"><i class="ri-file-text-line fs-4"></i></span></div>
+                <div><a [href]="f.path + f.filename" target="_blank">{{ f.filename }}</a></div>
+                <a [href]="f.path + f.filename" target="_blank" download><i class="ri-download-line fs-16 text-muted ms-2"></i></a>
+                <a href="javascript:void(0);" (click)="deleteAttachment(f.id)"><i class="ri-delete-bin-line fs-16 text-danger ms-2"></i></a>
+              </div>
+              <span *ngIf="!attachments.length" class="text-muted">No attachments yet.</span>
+            </div>
+          </div>
+
+          <!-- TAB 4: HISTORY -->
+          <div class="tab-pane p-3 border-0" id="qhistory-tab-pane" role="tabpanel" tabindex="0">
+            <div class="table-responsive">
+              <table class="table text-nowrap">
+                <thead class="table-primary"><tr><th>Version No</th><th>Version Date</th><th>Validity Date</th><th>Status</th><th>Gross Total</th><th>Remark</th><th>Approved By</th></tr></thead>
+                <tbody>
+                  <tr *ngFor="let v of versions">
+                    <td>{{ v.versionNo }}</td><td>{{ v.versionDate | date:'dd-MM-yyyy' }}</td><td>{{ v.validityDate | date:'dd-MM-yyyy' }}</td>
+                    <td><span class="badge bg-primary-transparent">{{ v.versionStatus }}</span></td>
+                    <td class="text-end">{{ v.grossTotal | number:'1.2-2' }}</td>
+                    <td class="text-wrap" style="max-width: 250px;">{{ v.remark }}</td><td>{{ v.approvedBy }}</td>
+                  </tr>
+                  <tr *ngIf="!versions.length"><td colspan="7" class="text-muted">No version history</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer py-2">
+        <div *ngIf="isUploading" class="me-auto"><div class="upload"></div></div>
+        <button type="button" class="btn btn-sm btn-danger-light" data-bs-dismiss="modal" (click)="closeQuotation()">Close</button>
+        <button class="btn btn-sm btn-secondary" [disabled]="!currentQuotationId" (click)="cloneQuotation()"><i class="ri-file-copy-line me-1 align-middle"></i>CLONE</button>
+        <button class="btn btn-sm btn-primary" (click)="upsertQuotation()"><i class="ri-save-line me-1 align-middle"></i>SAVE</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- QUOTATION VERSION MODAL                                      -->
+<!-- ============================================================ -->
+<div class="modal fade" id="versionModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">QUOTATION VERSION</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" (click)="closeVersion()"></button>
+      </div>
+
+      <form [formGroup]="version" (ngSubmit)="saveVersion()">
+        <div class="modal-body text-start">
+
+          <div class="row g-3">
+            <div class="col-md-2"><label class="form-label">Version No</label><input type="text" formControlName="versionNo" class="form-control" placeholder="Auto"></div>
+            <div class="col-md-2"><label class="form-label">Version Date</label><input type="date" formControlName="versionDate" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Validity Days</label><input type="number" formControlName="validityDays" class="form-control" placeholder="Days" (input)="onValidityDaysChange()"></div>
+            <div class="col-md-2"><label class="form-label">Validity Date</label><input type="date" formControlName="validityDate" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label">Status</label>
+              <select formControlName="versionStatus" class="form-select"><option *ngFor="let s of versionStatuses" [value]="s">{{ s }}</option></select></div>
+            <div class="col-md-2 d-flex align-items-end" *ngIf="!version.value.id && prevVersion">
+              <button type="button" class="btn btn-warning w-100" (click)="copyPrevVersion()" [title]="'Copy charges and settings from version ' + (prevVersion.versionNo || '')">
+                <i class="ri-file-copy-line me-1 align-middle"></i>Copy Prev Quotation</button></div>
+            <div class="col-md-12"><label class="form-label">Remarks</label><textarea formControlName="remark" class="form-control" rows="2" placeholder="Enter Remarks"></textarea></div>
+          </div>
+
+          <!-- charge lines: ADD opens item detailed popup, rows clickable to edit -->
+          <div class="d-flex gap-2 mt-3 mb-2">
+            <button type="button" class="btn btn-sm btn-success" (click)="openVersionItem()"><i class="ri-add-circle-line me-1 align-middle"></i>ADD</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="openContractRates()"><i class="ri-file-list-3-line me-1 align-middle"></i>GET RATES FROM CONTRACT</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered text-nowrap align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th>SL NO</th><th>Category Type</th>
+                  <!-- <th>Charge Description</th> -->
+                  <th>Currency</th><th>Ex.Rate</th>
+                  <th>Buying Rate</th><th>Selling Rate</th><th>Unit</th><th>No Of Units</th>
+                  <th>Buying Amount</th><th>Selling Amount</th><th>P&amp;L</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of versionCharges; let i = index" style="cursor:pointer;" (click)="openVersionItem(c, i)">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ c.categoryType }}
+                    <span *ngIf="c.contractNo" class="badge bg-success-transparent ms-1" [title]="contractNote(c)"><i class="ri-file-list-3-line me-1"></i>{{ c.chargeType }} · CONTRACT<span *ngIf="discountPct(c)"> −{{ discountPct(c) }}%</span></span>
+                    <span *ngIf="contractEdited(c)" class="badge bg-warning-transparent ms-1" title="Selling rate typed over the contract rate">EDITED</span></td>
+                  <!-- <td class="text-wrap" style="max-width:220px;">{{ c.chargeDescription }}</td> -->
+                  <td>{{ c.currency }}</td>
+                  <td>{{ c.exRate }}</td>
+                  <td class="text-end">{{ c.buyingRate | number:'1.2-2' }}</td>
+                  <td class="text-end">{{ c.sellingRate | number:'1.2-2' }}</td>
+                  <td>{{ c.unit }}</td>
+                  <td class="text-end">{{ c.noOfUnits }}</td>
+                  <td class="text-end">{{ c.buyingAmount | number:'1.2-2' }}</td>
+                  <td class="text-end">{{ c.sellingAmount | number:'1.2-2' }}</td>
+                  <td class="text-end">{{ c.pl | number:'1.2-2' }}</td>
+                  <td class="text-center">
+
+                    <button type="button" class="btn btn-icon btn-sm btn-primary-transparent rounded-pill me-2"
+                       (click)="$event.stopPropagation(); openVersionItem(c, i)" title="Edit"><i class="ri-edit-line"></i></button>
+
+                    <button type="button" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill"
+                       (click)="$event.stopPropagation(); removeCharge(i)" title="Remove"><i class="ri-close-line"></i></button>
+
+                  </td>
+                  <!-- <td class="text-center">
+                    <button type="button" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" (click)="$event.stopPropagation(); removeCharge(i)">
+                      <i class="ri-close-line"></i>
+                    </button>
+                  </td> -->
+                </tr>
+                <tr *ngIf="!versionCharges.length"><td colspan="13" class="text-muted text-center">No records found</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totals -->
+          <div class="row g-3 border-top pt-3">
+            <div class="col-md-3"><label class="form-label">Net Total</label><input type="text" [value]="version.value.netTotal | number:'1.2-2'" class="form-control" readonly></div>
+            <div class="col-md-3"><label class="form-label">GST Total</label><input type="text" [value]="version.value.gstTotal | number:'1.2-2'" class="form-control" readonly></div>
+            <div class="col-md-3"><label class="form-label">Gross Total</label><input type="text" [value]="version.value.grossTotal | number:'1.2-2'" class="form-control" readonly></div>
+            <div class="col-md-3"><label class="form-label">Rounding Mode</label>
+              <select formControlName="roundingMode" class="form-select" (change)="recalcVersion()">
+                <option *ngFor="let m of roundingModes" [value]="m">{{ m }}</option>
+              </select></div>
+            <div class="col-md-12"><label class="form-label">Total Amount In Words</label><input type="text" formControlName="amountInWords" class="form-control" readonly></div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-4"><label class="form-label">Approved By</label>
+              <select formControlName="approvedBy" class="form-select"><option value="">--</option><option *ngFor="let a of approvers" [value]="a">{{ a }}</option></select></div>
+            <div class="col-md-4"><label class="form-label">Print Format</label>
+              <select formControlName="printFormat" class="form-select"><option *ngFor="let p of printFormats" [value]="p">{{ p }}</option></select></div>
+            <div class="col-md-4"><label class="form-label">Created By</label>
+              <input type="text" formControlName="createdBy" class="form-control" readonly placeholder="ADMIN"></div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="closeVersion()"><i class="ri-close-line me-1 align-middle"></i>Close</button>
+          <button type="button" class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" (click)="printVersion()" title="Print"><i class="ri-printer-line"></i></button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- QUOTATION VERSION ITEM DETAILED POPUP                        -->
+<!-- ============================================================ -->
+<div class="modal fade" id="versionItemModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">QUOTATION VERSION ITEM DETAILED</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" (click)="closeVersionItem()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Category Type</label>
+            <select [(ngModel)]="versionItem.categoryType" class="form-select">
+              <option value="">--</option><option *ngFor="let t of categoryTypes" [value]="t">{{ t }}</option>
+            </select></div>
+
+
+
+            <div class="col-md-6"><label class="form-label">Charge Type</label>
+  <div class="input-group">
+    <select [ngModel]="versionItem.chargeType" (ngModelChange)="onChargeTypeSelect($event)" class="form-select">
+      <option value="">--</option>
+      <option *ngIf="versionItem.chargeType && !isKnownChargeType(versionItem.chargeType)" [value]="versionItem.chargeType">{{ versionItem.chargeType }}</option>
+      <option *ngFor="let t of chargeTypes" [value]="t.chargeName">{{ t.chargeName }}</option>
+    </select>
+    <button type="button" class="btn btn-success" (click)="openChargeType()" title="Add Charge Type"><i class="ri-add-circle-line"></i></button>
+  </div>
+</div>
+
+            <!-- <div class="col-md-6"><label class="form-label">Charge Type</label>
+  <div class="input-group">
+    <select [(ngModel)]="versionItem.chargeType" (ngModelChange)="onChargeTypeSelect($event)" class="form-select">
+      <option value="">--</option>
+      <option *ngFor="let t of chargeTypes" [value]="t.chargeName">{{ t.chargeName }}</option>
+    </select>
+    <button type="button" class="btn btn-success" (click)="openChargeType()" title="Add Charge Type"><i class="ri-add-circle-line"></i></button>
+  </div>
+</div> -->
+
+
+          <!-- <div class="col-md-6"><label class="form-label">Charge Type</label>
+            <div class="input-group">
+              <select [(ngModel)]="versionItem.chargeType" class="form-select">
+                <option value="">--</option><option *ngFor="let t of chargeTypes" [value]="t">{{ t }}</option>
+              </select>
+              <button type="button" class="btn btn-primary">BUY RATES</button>
+            </div>
+          </div> -->
+
+
+          <!-- contract rate for the quotation company (Export → Contract / Import → Contract IMP) -->
+          <div class="col-12" *ngIf="versionItem.chargeType && (contractChecking || versionItem.contractNo)">
+            <div *ngIf="contractChecking" class="fs-12 text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Checking contracts for {{ quotation.value.company }}…</div>
+            <div *ngIf="!contractChecking && versionItem.contractNo" class="alert alert-success py-2 px-3 mb-0 fs-12">
+              <i class="ri-file-list-3-line me-1"></i><b>Contract rate applied</b> — {{ contractNote(versionItem) }}
+              <span *ngIf="contractEdited(versionItem)" class="text-warning fw-semibold"> · you changed the selling rate (contract rate {{ versionItem.contractRate | number:'1.2-2' }})</span>
+            </div>
+          </div>
+
+          <div class="col-md-12"><label class="form-label">Charge Description</label>
+            <textarea [(ngModel)]="versionItem.chargeDescription" class="form-control" rows="2" placeholder="Charge Description"></textarea></div>
+
+          <div class="col-md-3"><label class="form-label">Unit</label>
+            <select [(ngModel)]="versionItem.unit" class="form-select"><option value="">---SELECT---</option><option *ngIf="!hasUnit(versionItem.unit)" [value]="versionItem.unit">{{ versionItem.unit }}</option><option *ngFor="let u of unitOptions" [value]="u">{{ u }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Currency</label>
+            <select [(ngModel)]="versionItem.currency" (change)="recalcItem()" class="form-select"><option *ngFor="let cur of currencies" [value]="cur">{{ cur }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Buying Rate</label>
+            <input type="number" [(ngModel)]="versionItem.buyingRate" (input)="recalcItem()" class="form-control"></div>
+          <div class="col-md-3"><label class="form-label">Selling Rate</label>
+            <input type="number" [(ngModel)]="versionItem.sellingRate" (input)="recalcItem()" class="form-control"></div>
+
+          <div class="col-md-3"><label class="form-label">No Of Units</label>
+            <div class="input-group">
+              <input type="number" [(ngModel)]="versionItem.noOfUnits" (input)="recalcItem()" class="form-control">
+              <button type="button" class="btn btn-outline-secondary" (click)="openContainerSplit()" title="Container Split"><i class="ri-split-cells-horizontal"></i></button>
+            </div></div>
+            <div class="col-md-3"><label class="form-label">Ex.Rate</label>
+  <input type="number" [(ngModel)]="versionItem.exRate" (input)="recalcItem()"
+         class="form-control" [class.is-invalid]="needsExRate(versionItem)">
+  <small class="text-danger" *ngIf="needsExRate(versionItem)">Check Exchange Rate</small>
+</div>
+          <!-- <div class="col-md-3"><label class="form-label">Ex.Rate</label>
+            <input type="number" [(ngModel)]="versionItem.exRate" (input)="recalcItem()" class="form-control"></div> -->
+          <div class="col-md-3"><label class="form-label">Buying Amount</label>
+            <input type="text" [value]="versionItem.buyingAmount | number:'1.2-2'" class="form-control" readonly></div>
+          <div class="col-md-3"><label class="form-label">Selling Amount</label>
+            <input type="text" [value]="versionItem.sellingAmount | number:'1.2-2'" class="form-control" readonly></div>
+
+          <div class="col-md-3"><label class="form-label">P&amp;L</label>
+            <input type="text" [value]="versionItem.pl | number:'1.2-2'" class="form-control" readonly></div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check"><input type="checkbox" class="form-check-input" id="atActuals" [(ngModel)]="versionItem.atActuals"><label class="form-check-label" for="atActuals">At Actuals</label></div>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check"><input type="checkbox" class="form-check-input" id="ifApplicable" [(ngModel)]="versionItem.ifApplicable"><label class="form-check-label" for="ifApplicable">If Applicable</label></div>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check"><input type="checkbox" class="form-check-input" id="itemGst" [(ngModel)]="versionItem.gst" (change)="recalcItem()"><label class="form-check-label" for="itemGst">GST</label></div>
+          </div>
+
+          <div class="col-md-3"><label class="form-label">GST Per</label>
+            <input type="number" [(ngModel)]="versionItem.gstPer" (input)="recalcItem()" class="form-control"></div>
+          <div class="col-md-3"><label class="form-label">Cess 1%</label>
+            <input type="number" [(ngModel)]="versionItem.cess1" class="form-control" placeholder="Enter Cess 1%"></div>
+          <div class="col-md-3"><label class="form-label">Cess 2%</label>
+            <input type="number" [(ngModel)]="versionItem.cess2" class="form-control" placeholder="Enter Cess 2%"></div>
+          <div class="col-md-3"><label class="form-label">GST</label>
+            <input type="text" [value]="versionItem.gstAmount | number:'1.2-2'" class="form-control" readonly></div>
+
+          <div class="col-md-12"><label class="form-label">Remarks</label>
+            <textarea [(ngModel)]="versionItem.remarks" class="form-control" rows="2" placeholder="Enter Remarks"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" (click)="saveVersionItem(false)"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+        <button type="button" class="btn btn-success btn-sm" (click)="saveVersionItem(true)"><i class="ri-add-line me-1 align-middle"></i>Save &amp; Add</button>
+        <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="closeVersionItem()"><i class="ri-close-line me-1 align-middle"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- GET RATES FROM CONTRACT (Export → Contract)                  -->
+<!-- ============================================================ -->
+<div class="modal fade" id="contractRatesModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">GET RATES FROM CONTRACT</h6>
+        <button type="button" class="btn-close btn-close-white" (click)="closeContractRates()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
+          <div><label class="form-label mb-1">Rates valid on</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="contractDate" (change)="loadContracts()"></div>
+          <div class="fs-12 text-muted">
+            For <b>{{ quotation.value.company }}</b> · {{ quotation.value.shipmentType || 'any shipment type' }} ·
+            {{ quotation.value.originPort || 'any' }} → {{ quotation.value.destinationPort || 'any' }}
+          </div>
+          <label class="form-check ms-auto mb-0">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="contractShowAll" (change)="loadContracts()">
+            <span class="form-check-label">Show all contracts valid on this date</span></label>
+        </div>
+
+        <div *ngIf="contractLoading" class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</div>
+
+        <div *ngIf="!contractLoading && !contractList.length" class="alert alert-warning mb-0">
+          No contract is valid on {{ contractDate | date:'dd-MM-yyyy' }} for this customer and route.
+          <span *ngIf="!contractShowAll && contractTotalOnDate">{{ contractTotalOnDate }} other contract(s) are valid that day —
+            <a href="javascript:void(0)" (click)="contractShowAll = true; loadContracts()">show them</a>.</span>
+          <span *ngIf="!contractTotalOnDate">Add or renew one in Export → Contract.</span>
+        </div>
+
+        <!-- contracts -->
+        <div class="table-responsive mb-3" *ngIf="!contractLoading && contractList.length">
+          <table class="table table-bordered table-hover align-middle mb-0 text-nowrap">
+            <thead class="table-primary"><tr><th></th><th>Contract No</th><th>Customer</th><th>Shipment Type</th><th>Route</th><th>Valid From</th><th>Valid To</th><th class="text-center">Rates</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let c of contractList" style="cursor:pointer" [class.table-active]="contractPick?.id === c.id" (click)="pickContract(c)">
+                <td><input class="form-check-input" type="radio" [checked]="contractPick?.id === c.id"></td>
+                <td class="fw-semibold">{{ c.contractNo }}<div class="fs-11 text-muted" *ngIf="c.contractName">{{ c.contractName }}</div></td>
+                <td>{{ c.company || 'ANY CUSTOMER' }}</td>
+                <td>{{ c.shipmentType || 'ANY' }}</td>
+                <td>{{ c.originPort || 'ANY' }} → {{ c.destinationPort || 'ANY' }}</td>
+                <td>{{ c.validFrom | date:'dd-MM-yyyy' }}</td>
+                <td>{{ c.validTo | date:'dd-MM-yyyy' }}</td>
+                <td class="text-center">{{ c.lines?.length || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- lines of the chosen contract -->
+        <ng-container *ngIf="contractPick">
+          <h6 class="mb-2">{{ contractPick.contractNo }} — rate lines</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0 text-nowrap">
+              <thead class="table-primary"><tr>
+                <th><input class="form-check-input" type="checkbox" [checked]="contractAllPicked" (change)="toggleAllContractLines($any($event.target).checked)"></th>
+                <th>Category</th><th>Charge Type</th><th>Unit</th><th>Container</th><th>Currency</th>
+                <th class="text-end">Buying Rate</th><th class="text-end">Selling Rate</th><th>No Of Units</th><th>GST %</th><th></th></tr></thead>
+              <tbody>
+                <tr *ngFor="let l of contractLines" [class.text-muted]="!l.pick">
+                  <td><input class="form-check-input" type="checkbox" [(ngModel)]="l.pick"></td>
+                  <td>{{ l.categoryType }}</td>
+                  <td>{{ l.chargeType }}<div class="fs-11 text-muted" *ngIf="l.chargeDescription && l.chargeDescription !== l.chargeType">{{ l.chargeDescription }}</div></td>
+                  <td>{{ l.unit }}</td>
+                  <td>{{ l.containerType || (l.unit === 'CONTAINER' ? 'ALL' : '') }}</td>
+                  <td>{{ l.currency }}</td>
+                  <td class="text-end">{{ l.buyingRate | number:'1.2-2' }}</td>
+                  <td class="text-end">{{ l.sellingRate | number:'1.2-2' }}</td>
+                  <td style="width:100px"><input type="number" min="1" class="form-control form-control-sm" [(ngModel)]="l.qty"></td>
+                  <td>{{ l.gst ? l.gstPer : 'No' }}</td>
+                  <td class="fs-11">
+                    <span *ngIf="!l.inShipment" class="text-warning">{{ l.containerType }} not in this shipment</span>
+                    <span *ngIf="l.dup" class="text-info">already added</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 align-items-end mt-3" *ngIf="contractCurrencies.length">
+            <div class="fs-12 fw-semibold">Exchange rate to INR:</div>
+            <div *ngFor="let cur of contractCurrencies" class="input-group input-group-sm" style="width:170px">
+              <span class="input-group-text">1 {{ cur }} =</span>
+              <input type="number" class="form-control" [(ngModel)]="contractExRates[cur]" placeholder="INR">
+            </div>
+          </div>
+        </ng-container>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-primary" [disabled]="!contractPick || !contractPickedCount" (click)="addContractRates()">
+          <i class="ri-download-2-line me-1"></i>Add {{ contractPickedCount || '' }} Rate Line{{ contractPickedCount === 1 ? '' : 's' }}</button>
+        <button type="button" class="btn btn-sm btn-danger-light" (click)="closeContractRates()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CONTAINER SPLIT POPUP                                        -->
+<!-- ============================================================ -->
+<div class="modal fade" id="containerSplitModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">CONTAINER SPLIT</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-start">
+        <button type="button" class="btn btn-sm btn-success mb-2" (click)="addSplitRow()"><i class="ri-add-circle-line me-1 align-middle"></i>ADD</button>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle text-nowrap">
+            <thead class="table-primary">
+              <tr>
+                <th>Content Type</th>
+                <th>Quantity</th>
+                <th>Buying Rate</th>
+                <th>Buying Amount</th>
+                <th>Selling Rate</th>
+                <th>Selling Amount</th>
+                <th style="width:70px;">Delete</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of versionItem.containerSplit; let i = index">
+                <td>
+                 <select class="form-select form-select-sm" [(ngModel)]="r.contType" (change)="onSplitContType(r)">
+                  <option value="">--</option>
+                  <option *ngFor="let t of splitContainerTypes()" [value]="t">{{ t }}</option>
+                </select>
+              </td>
+                <td>
+                  <input type="number" min="1" class="form-control form-control-sm" [(ngModel)]="r.quantity" (input)="recalcSplitRow(r)">
+                </td>
+                <td>
+                  <input type="number" class="form-control form-control-sm" [(ngModel)]="r.buyingRate" (input)="recalcSplitRow(r)">
+                </td>
+                <td class="text-end">{{ r.buyingAmount | number:'1.2-2' }}</td>
+                <td>
+                  <input type="number" class="form-control form-control-sm" [(ngModel)]="r.sellingRate" (input)="recalcSplitRow(r)">
+                </td>
+                <td class="text-end">{{ r.sellingAmount | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  
+                  <button type="button" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" (click)="removeSplitRow(i)" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!versionItem.containerSplit?.length">
+                <td colspan="7" class="text-muted text-center">No records found</td>
+              </tr>
+
+            </tbody>
+            <tfoot *ngIf="versionItem.containerSplit?.length">
+              <tr class="table-light fw-semibold">
+                <td class="text-end">Total</td>
+                <td>{{ splitTotalQty() }}</td>
+                <td colspan="2" class="text-end"> {{ splitTotalBuying() | number : '1.2-2' }} </td>
+                <td colspan="2" class="text-end" > {{ splitTotalSelling() | number : '1.2-2' }} </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success btn-sm" (click)="applyContainerSplit()"><i class="ri-check-line me-1 align-middle"></i>OK</button>
+        <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Call Activity Modal -->
+<div class="modal fade" id="callActivityModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header"><h6 class="modal-title">Call Activity</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" (click)="closeFollowUp()"></button></div>
+      <form [formGroup]="followUp" (ngSubmit)="saveFollowUp()">
+        <div class="modal-body text-start">
+          <div class="row">
+            <div class="mb-3 col-md-6"><label class="form-label">Follow Type <span class="text-danger">*</span></label><select formControlName="followType" class="form-select"><option value="">---SELECT---</option><option *ngFor="let t of followTypes" [value]="t">{{ t }}</option></select></div>
+            <div class="mb-3 col-md-6"><label class="form-label">Contact Person <span class="text-danger">*</span></label><input type="text" formControlName="contactPerson" class="form-control" placeholder="Contact Person"></div>
+            <div class="mb-3 col-md-6"><label class="form-label">Visit Date <span class="text-danger">*</span></label><input type="date" formControlName="visitDate" class="form-control"></div>
+            <div class="mb-3 col-md-6"><label class="form-label">Next Followup Date</label><input type="date" formControlName="nextFollowupDate" class="form-control"></div>
+            <div class="mb-3 col-md-6"><label class="form-label">In Time</label><input type="time" formControlName="inTime" class="form-control"></div>
+            <div class="mb-3 col-md-6"><label class="form-label">Out Time</label><input type="time" formControlName="outTime" class="form-control"></div>
+            <div class="mb-3 col-md-12"><label class="form-label">Call Activity <span class="text-danger">*</span></label><textarea formControlName="callActivity" class="form-control" rows="4" placeholder="Call activity details..."></textarea></div>
+            <div class="mb-3 col-md-12"><label class="form-label">Next Action</label><textarea formControlName="nextAction" class="form-control" rows="3" placeholder="Next action..."></textarea></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="closeFollowUp()"><i class="ri-close-line me-1 align-middle"></i>Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="modaldemo1">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"><i class="bi bi-x"></i></button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545"><path d="M0 0h24v24H0z" fill="none"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <h5>Confirm Deletion</h5>
+            <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div>
+              <button (click)="cancelDelete()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmDelete()" class="btn btn-sm btn-danger m-1">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Delete Modal -->
+<div class="modal fade" id="bulkDeleteModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"><i class="bi bi-x"></i></button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545"><path d="M0 0h24v24H0z" fill="none"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <h5>Confirm Deletion</h5>
+            <p>Are you sure you want to delete {{ deleteIds.length }} selected item(s)?</p>
+            <div>
+              <button (click)="cancelBulkDelete()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmBulkDelete()" class="btn btn-sm btn-danger m-1">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Master Option Modal -->
+<div class="modal fade" id="addMasterModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header"><h6 class="modal-title">Add {{ masterLabel }}</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body text-start">
+        <label class="form-label">{{ masterLabel }} Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [placeholder]="'Enter ' + masterLabel" [(ngModel)]="masterName" (keyup.enter)="saveMasterOption()">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-danger-light" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-primary" (click)="saveMasterOption()"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Container Type Modal (shipment FCL) -->
+<div class="modal fade" id="containerModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-demo">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">CONTAINER TYPE</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-start">
+        <button type="button" class="btn btn-sm btn-success mb-2" (click)="addContainerRow()"><i class="ri-add-circle-line me-1 align-middle"></i>ADD</button>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-primary"><tr><th>No Of Container</th><th>Container Type</th><th style="width:60px;">Delete</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let c of containers; let i = index">
+                <td><input type="number" min="1" class="form-control form-control-sm" [(ngModel)]="c.noOfContainer" [ngModelOptions]="{standalone:true}"></td>
+                <td>
+                  <select class="form-select form-select-sm" [(ngModel)]="c.containerType" [ngModelOptions]="{standalone:true}">
+                    <option value="">Select</option>
+                    <!-- a type saved before the list changed (e.g. 20 RF) still shows -->
+                    <option *ngIf="c.containerType && !containerTypes.includes(c.containerType)" [value]="c.containerType">{{ c.containerType }}</option>
+                    <option *ngFor="let t of containerTypes" [value]="t">{{ t }}</option>
+                  </select>
+                </td>
+                <td class="text-center"><button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" (click)="removeContainerRow(i)"><i class="ri-delete-bin-line"></i></button></td>
+              </tr>
+              <tr *ngIf="!containers.length"><td colspan="3" class="text-muted text-center">No containers</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-danger-light" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-primary" (click)="saveContainers()"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="modal fade" id="chargeTypeModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content modal-content-demo" [formGroup]="chargeTypeForm">
+      <div class="modal-header fyjyj">
+        <h6 class="modal-title text-white">CHARGE TYPE DETAILS</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <div class="col-md-3"><label class="form-label">Mode <span class="text-danger">*</span></label>
+            <select formControlName="mode" class="form-select"><option *ngFor="let m of modes" [value]="m">{{ m }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Charge Name <span class="text-danger">*</span></label>
+            <input type="text" formControlName="chargeName" class="form-control" placeholder="Charge Name"></div>
+          <div class="col-md-3"><label class="form-label">Charge Description</label>
+            <input type="text" formControlName="chargeDescription" class="form-control" placeholder="Charge Description"></div>
+          <div class="col-md-3"><label class="form-label">Charge Code</label>
+            <input type="text" formControlName="chargeCode" class="form-control" placeholder="Charge Code"></div>
+
+          <div class="col-md-3"><label class="form-label">Accounting Name</label>
+            <input type="text" formControlName="accountingName" class="form-control" placeholder="Accounting Name"></div>
+          <div class="col-md-3"><label class="form-label">Under (Ledger Group)</label>
+            <select formControlName="ledgerGroup" class="form-select"><option value="">--SELECT--</option><option *ngFor="let g of ledgerGroups" [value]="g">{{ g }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Ledger Opening Balance</label>
+            <div class="input-group">
+              <select formControlName="openingBalanceType" class="form-select" style="max-width:90px;"><option value="">--</option><option *ngFor="let o of openingBalanceTypes" [value]="o">{{ o }}</option></select>
+              <input type="text" formControlName="ledgerOpeningBalance" class="form-control" placeholder="0">
+            </div></div>
+          <div class="col-md-3"><label class="form-label">Ledger Balance Date</label>
+            <input type="date" formControlName="ledgerBalanceDate" class="form-control"></div>
+
+          <div class="col-md-3"><label class="form-label">Applicable To</label>
+            <select formControlName="applicableTo" class="form-select"><option *ngFor="let a of chargeApplicableTo" [value]="a">{{ a }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Default Rate</label>
+            <input type="text" formControlName="defaultRate" class="form-control" placeholder="Default Rate"></div>
+          <div class="col-md-3"><label class="form-label">Currency</label>
+            <select formControlName="currency" class="form-select" (change)="onCtCurrency(chargeTypeForm)"><option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Sequence No</label>
+            <input type="text" formControlName="sequenceNo" class="form-control" placeholder="Sequence No"></div>
+
+          <div class="col-md-3"><label class="form-label">Is Active <span class="text-danger">*</span></label>
+            <select formControlName="isActive" class="form-select"><option *ngFor="let a of activeOptions" [value]="a">{{ a }}</option></select></div>
+
+          <div class="col-md-3 d-flex align-items-end">
+
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="gstApplicable" formControlName="gstApplicable">
+              <label class="form-check-label" for="gstApplicable">GST Applicable</label>
+            </div>
+          </div>
+
+          <div class="col-md-3" *ngIf="chargeTypeForm.value.gstApplicable">
+  <label class="form-label">GST %</label>
+  <input type="number" formControlName="gstPercent" class="form-control" placeholder="e.g. 18">
+</div>
+
+
+          <div class="col-md-3"><label class="form-label">Shipment Type <span class="text-danger">*</span></label>
+            <select formControlName="shipmentType" class="form-select"><option value="">--</option><option *ngFor="let s of shipmentTypes" [value]="s">{{ s }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Incoterms ChargeGroup</label>
+            <select formControlName="incotermsChargeGroup" class="form-select"><option value="">--</option><option *ngFor="let s of shipmentTerms" [value]="s">{{ s }}</option></select></div>
+
+          <div class="col-md-3"><label class="form-label">Service Tax Category</label>
+            <select formControlName="serviceTaxCategory" class="form-select"><option *ngFor="let s of serviceTaxCategories" [value]="s">{{ s }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Payable By</label>
+            <select formControlName="payableBy" class="form-select"><option value="">--SELECT--</option><option *ngFor="let p of payableByOptions" [value]="p">{{ p }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Service Accounting Code <span class="text-danger">*</span></label>
+            <select formControlName="serviceAccountingCode" class="form-select"><option value="">--SELECT--</option><option *ngIf="chargeTypeForm.value.serviceAccountingCode && !sacCodes.includes(chargeTypeForm.value.serviceAccountingCode)" [value]="chargeTypeForm.value.serviceAccountingCode">{{ chargeTypeForm.value.serviceAccountingCode }}</option><option *ngFor="let c of sacCodes" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-3"><label class="form-label">Brokerage</label>
+            <input type="text" formControlName="brokerage" class="form-control" placeholder="Brokerage"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" (click)="saveChargeType()"><i class="ri-save-line me-1 align-middle"></i>Save</button>
+        <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Company (the "+" next to Company) -->
+<app-company-form (saved)="onCompanySaved($event)"></app-company-form>

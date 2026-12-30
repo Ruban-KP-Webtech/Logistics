@@ -1,0 +1,226 @@
+.app-sidebar .side-menu__item {
+    padding: 0.65rem 0.75rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--menu-prime-color);
+    font-weight: 500;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    height: 45px;
+}
+
+
+.app-sidebar .side-menu__item i.bx {
+    width: 20px;
+    height: 20px;
+}
+
+// .side-menu__item:hover i,
+// .side-menu__item.active i {
+//   color: white !important;
+// }
+
+
+.app-sidebar .slide-menu.child1 .side-menu__item:hover, .app-sidebar .slide-menu.child2 .side-menu__item:hover, .app-sidebar .slide-menu.child3 .side-menu__item:hover {
+    color: var(--default-text-color) !important;
+}
+
+.slide.has-sub.open > .side-menu__item .side-menu__angle {
+  transform: rotate(90deg) !important;
+}
+
+.slide.has-sub.open > .slide-menu { display: block; }
+
+.slide-menu .side-menu__item::before { content: none !important; }
+
+.header-icon-badge{
+    inset-block-start: -11px !important;
+    inset-inline-end: 5.7rem !important;
+}
+
+
+  #slide-left {
+    display: none;
+  }
+
+  #slide-right {
+    display: none;
+  }
+
+
+::ng-deep [data-nav-layout="horizontal"] {
+
+
+
+    .app-sidebar .side-menu__item.footer-settings-item {
+  color: #000 !important ;
+}
+
+.app-sidebar .side-menu__item.footer-settings-item:hover,
+.app-sidebar .side-menu__item.footer-settings-item.active {
+  color: var(--primary-color) !important;
+}
+
+.app-sidebar .side-menu__item.footer-settings-item i {
+  color: #000 !important; 
+}
+
+.app-sidebar .side-menu__item.footer-settings-item:hover i,
+.app-sidebar .side-menu__item.footer-settings-item.active i {
+  color: var(--primary-color) !important;
+}
+
+
+
+    .app-sidebar .side-menu__item.active .side-menu__label {
+        color: var(--primary-color) !important;
+
+    }
+
+
+    .app-sidebar .side-menu__item .side-menu__label {
+        color: #000 !important;
+
+    }
+    .app-sidebar .side-menu__item .side-menu__label:hover {
+        color: var(--primary-color) !important;
+
+    }
+
+
+//    .slide .side-menu__item:hover {
+//      color : #000 !important ;
+//    }
+
+
+
+
+//     .side-menu__item:hover i,
+// .side-menu__item.active i {
+//   color: #000 !important;
+// }
+
+  .app-sidebar,
+  .main-sidebar,
+  .main-menu-container {
+    max-width: 100vw !important;
+    overflow: hidden !important;
+  }
+
+  .main-sidebar {
+    position: relative !important;
+  }
+
+  #slide-left,
+  #slide-right {
+    position: absolute;
+    top: 0.313rem;
+    padding: 0.375rem;
+    color: var(--custom-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    cursor: pointer;
+    border: 1px solid var(--default-border);
+    border-radius: 3.125rem;
+    background: var(--custom-white);
+  }
+
+  #slide-left {
+    inset-inline-start: 0.25rem;
+  }
+
+  #slide-right {
+    inset-inline-end: 0.25rem;
+  }
+
+  .main-menu-container {
+    padding-inline: 2.25rem;
+  }
+
+  .main-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    width: 92% !important;
+    margin-left: 15px;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    > li {
+      flex-shrink: 0 !important;
+    }
+  }
+
+  .main-menu::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+
+.app-sidebar .slide-menu.child1 .side-menu__item.active:before {
+    content: "";
+    width: 3px;
+    height: 20px;
+    background-color: var(--primary-color);
+    border-radius: 0.5rem;
+    inset-inline-start: -9px;
+    position: absolute;
+    box-shadow: 0px 0px 0px 3px rgba(115, 93, 255, 0.1);
+}
+
+
+.app-sidebar .slide-menu .slide .side-menu__item.active::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 50%;
+  left: -20px;
+  transform: translateY(-50%);
+  width: 0.25rem;
+  height: 1.35rem;
+  border-radius: 0.25rem;
+  background: var(--primary-color);
+  box-shadow: 0px 0px 0px 3px rgba(115, 93, 255, 0.1);
+
+}
+.app-sidebar .slide-menu .slide .side-menu__item { position: relative; }
+
+.app-sidebar .slide-menu.child1:after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: calc(100% - 38px);
+    background-color: rgba(0, 0, 0, 0.05);
+    inset-inline-start: 18px;
+    inset-block-start: 21px;
+}
+
+.app-sidebar .slide-menu.child1 .side-menu__item:hover, .app-sidebar .slide-menu.child2 .side-menu__item:hover, .app-sidebar .slide-menu.child3 .side-menu__item:hover {
+    color: var(--primary-color) !important;
+}
+
+.app-sidebar .slide-menu.child1 .side-menu__item:hover,
+.app-sidebar .slide-menu.child2 .side-menu__item:hover,
+.app-sidebar .slide-menu.child3 .side-menu__item:hover,
+.app-sidebar .slide-menu.child1 .side-menu__item i:hover,
+.app-sidebar .slide-menu.child2 .side-menu__item i:hover,
+.app-sidebar .slide-menu.child3 .side-menu__item i:hover,
+.app-sidebar .slide-menu.child1 .side-menu__item.active,
+.app-sidebar .slide-menu.child2 .side-menu__item.active,
+.app-sidebar .slide-menu.child3 .side-menu__item.active {
+  color: var(--primary-color) !important;
+}
+// small icon in front of each sub-menu item (Contract, Booking, Billing …)
+::ng-deep .slide-menu .side-menu__item .sub-icon {
+  font-size: 15px; width: 18px; margin-right: 8px; display: inline-block; text-align: center;
+  vertical-align: -2px; opacity: .85;
+}
+::ng-deep .slide-menu .side-menu__item.active .sub-icon { opacity: 1; }

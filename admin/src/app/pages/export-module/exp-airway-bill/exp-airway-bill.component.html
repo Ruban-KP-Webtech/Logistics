@@ -1,0 +1,218 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Airway Bill</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Exports</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Airway Bill</li>
+        </ol></nav>
+      </div>
+    </div>
+
+    <!-- ═════════════ Search ═════════════ -->
+    <div class="card custom-card">
+      <div class="card-body border-bottom">
+        <div class="row g-3">
+          <div class="col-md-3 col-lg-2"><label class="form-label">HAWB No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.hawbNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">MAWB No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.mawbNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking No</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.bookingNo" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Shipper</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.shipper" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Consignee</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.consignee" (keyup)="load()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Flight</label>
+            <input class="form-control form-control-sm" [(ngModel)]="filter.flightNo" (keyup)="load()"></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">AWB Status</label>
+            <select class="form-select form-select-sm" [(ngModel)]="filter.awbStatus" (change)="load(true)">
+              <option value="">All</option><option *ngFor="let s of statuses" [value]="s">{{ s }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Departure From</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.dateFrom" (change)="load(true)"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Departure To</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.dateTo" (change)="load(true)"></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-sm btn-primary-light" type="button" (click)="load(true)">Search <i class="ri-search-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-warning-light" type="button" (click)="clear()">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-success-light" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+        </div>
+      </div>
+
+      <div class="card-header"><div class="card-title">{{ rows.length }} Airway Bill{{ rows.length === 1 ? '' : 's' }}</div></div>
+      <div class="px-3 pt-2 text-muted fs-12">
+        Every air export booking is listed here. The airway bill is the booking's <b>Airway Bill</b> tab — changes here show in the booking too.
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th width="150">Actions</th><th>AWB Status</th><th>HAWB No</th><th>MAWB No</th><th>Booking No</th><th>Shipper</th><th>Consignee</th>
+                <th>Air Liner</th><th>Flight</th><th>Departure</th><th>Route</th><th class="text-end">Pieces</th><th class="text-end">Gross Wt</th><th class="text-end">Chg. Wt (KG)</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="14" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let r of shown">
+                  <td>
+                    <div class="d-flex gap-1">
+                      <button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" title="View / edit" (click)="open(r)"><i class="ri-eye-line"></i></button>
+                      <button class="btn btn-icon btn-sm btn-success-transparent rounded-pill" type="button" title="Print AWB" (click)="print(r)"><i class="ri-printer-line"></i></button>
+                      <button class="btn btn-icon btn-sm btn-info-transparent rounded-pill" type="button" title="Print labels" (click)="labels(r)"><i class="ri-price-tag-3-line"></i></button>
+                      <!-- <button class="btn btn-icon btn-sm btn-secondary-transparent rounded-pill" type="button" title="Open booking" (click)="openBooking(r)"><i class="ri-external-link-line"></i></button> -->
+                    </div>
+                  </td>
+                  <td><span class="badge" [ngClass]="statusOf(r) === 'ISSUED' ? 'bg-success-transparent' : 'bg-warning-transparent'">{{ statusOf(r) }}</span></td>
+                  <td class="fw-semibold">{{ r.hblNo || '—' }}</td>
+                  <td>{{ r.mblNo }}</td>
+                  <td>{{ r.bookingNo || 'NOT CONFIRMED' }}</td>
+                  <td class="awb-cell" [title]="r.shipper">{{ r.shipper }}</td>
+                  <td class="awb-cell" [title]="r.consignee">{{ r.consignee }}</td>
+                  <td class="awb-cell" [title]="r.liner || ''">{{ r.liner }}</td>
+                  <td>{{ r.flightNo }}</td>
+                  <td>{{ dt(r.departureDate) }}</td>
+                  <td class="awb-cell" [title]="(r.originPort || '') + ' → ' + (r.destinationPort || '')">{{ r.originPort }} → {{ r.destinationPort }}</td>
+                  <td class="text-end">{{ r.noOfPackages }}</td>
+                  <td class="text-end">{{ r.grossWt }} {{ r.grossWt ? (r.wtUnit || 'KGS') : '' }}</td>
+                  <td class="text-end">{{ chg(r) || '' }}</td>
+                </tr>
+                <tr *ngIf="!shown.length"><td colspan="14" class="text-center text-muted py-4">No air bookings found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2" *ngIf="rows.length > pageSize">
+        <div>Page {{ page }} of {{ totalPages }}</div>
+        <nav class="ms-auto pagination-style-4"><ul class="pagination mb-0">
+          <li class="page-item" [class.disabled]="page === 1"><a class="page-link" href="javascript:void(0)" (click)="go(page - 1)">Prev</a></li>
+          <li class="page-item" [class.disabled]="page === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(page + 1)">Next</a></li>
+        </ul></nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Airway bill popup ═════════════ -->
+<div class="modal fade" id="awbModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">Airway Bill
+          <span class="text-muted fw-normal ms-2">{{ awb.bookingNo || 'Booking not confirmed' }}</span>
+          <span class="badge ms-2" [ngClass]="awb.awbStatus === 'ISSUED' ? 'bg-success-transparent' : 'bg-warning-transparent'">{{ awb.awbStatus }}</span>
+        </h6>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+
+      <div class="modal-body text-start">
+        <!-- AWB -->
+        <div class="sec-head"><span>Airway Bill</span></div>
+        <div class="border border-top-0 rounded-bottom p-3 mb-3">
+          <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">AWB Status</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.awbStatus"><option *ngFor="let s of statuses" [value]="s">{{ s }}</option></select></div>
+            <div class="col-md-3"><label class="form-label">AWB Type</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.awbType"><option value="">---SELECT---</option><option *ngFor="let a of awbTypes" [value]="a">{{ a }}</option></select></div>
+            <div class="col-md-3"><label class="form-label">Freight</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.freightPaymentMode"><option value="PREPAID">PREPAID</option><option value="COLLECT">COLLECT</option></select></div>
+            <div class="col-md-3"><label class="form-label">Issued At (place)</label><input class="form-control form-control-sm" [(ngModel)]="awb.awbIssuedAt" placeholder="e.g. CHENNAI"></div>
+
+            <div class="col-md-3"><label class="form-label">HAWB No</label><input class="form-control form-control-sm" [(ngModel)]="awb.hblNo"></div>
+            <div class="col-md-3"><label class="form-label">HAWB Date</label><input type="date" class="form-control form-control-sm" [(ngModel)]="awb.hblDate"></div>
+            <div class="col-md-3"><label class="form-label">MAWB No</label><input class="form-control form-control-sm" [(ngModel)]="awb.mblNo"></div>
+            <div class="col-md-3"><label class="form-label">MAWB Date</label><input type="date" class="form-control form-control-sm" [(ngModel)]="awb.mblDate"></div>
+
+            <div class="col-md-3"><label class="form-label">Coloader AWB No</label><input class="form-control form-control-sm" [(ngModel)]="awb.coloaderAwbNo"></div>
+            <div class="col-md-3"><label class="form-label">Coloader AWB Date</label><input type="date" class="form-control form-control-sm" [(ngModel)]="awb.coloaderAwbDate"></div>
+            <div class="col-md-3"><label class="form-label">Tariff Amount</label><input class="form-control form-control-sm" [(ngModel)]="awb.tariffAmount"></div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <!-- parties -->
+          <div class="col-lg-6">
+            <div class="sec-head"><span>Parties</span></div>
+            <div class="border border-top-0 rounded-bottom p-3 h-100">
+              <div class="row g-2">
+                <div class="col-12"><label class="form-label d-flex justify-content-between">Shipper
+                  <a href="javascript:void(0)" class="fs-11" (click)="refillAddress('shipper')">refill address from Company Master</a></label>
+                  <input class="form-control form-control-sm mb-1" [value]="awb.shipper || ''" readonly>
+                  <textarea class="form-control" rows="3" [(ngModel)]="awb.awbShipperAddress" placeholder="Address on the AWB"></textarea></div>
+                <div class="col-12"><label class="form-label d-flex justify-content-between">Consignee
+                  <a href="javascript:void(0)" class="fs-11" (click)="refillAddress('consignee')">refill address from Company Master</a></label>
+                  <input class="form-control form-control-sm mb-1" [value]="awb.consignee || ''" readonly>
+                  <textarea class="form-control" rows="3" [(ngModel)]="awb.awbConsigneeAddress" placeholder="Address on the AWB"></textarea></div>
+                <div class="col-md-6"><label class="form-label">Notify Party</label><input class="form-control form-control-sm" [value]="awb.notifyParty || ''" readonly></div>
+                <div class="col-md-6"><label class="form-label">Air Liner</label><input class="form-control form-control-sm" [value]="awb.liner || ''" readonly></div>
+                <div class="col-12 text-muted fs-11">Parties are changed in the booking (Main tab).</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- flight -->
+          <div class="col-lg-6">
+            <div class="sec-head"><span>Flight</span></div>
+            <div class="border border-top-0 rounded-bottom p-3 h-100">
+              <div class="row g-2">
+                <div class="col-md-6"><label class="form-label">Airport of Departure</label><input class="form-control form-control-sm" [value]="awb.originPort || ''" readonly></div>
+                <div class="col-md-6"><label class="form-label">Airport of Destination</label><input class="form-control form-control-sm" [value]="awb.destinationPort || ''" readonly></div>
+                <div class="col-md-4"><label class="form-label">Flight</label><input class="form-control form-control-sm" [(ngModel)]="awb.flightNo"></div>
+                <div class="col-md-4"><label class="form-label">Departure</label><input type="datetime-local" class="form-control form-control-sm" [(ngModel)]="awb.departureDate"></div>
+                <div class="col-md-4"><label class="form-label">Arrival</label><input type="datetime-local" class="form-control form-control-sm" [(ngModel)]="awb.flightArrival"></div>
+                <div class="col-md-6"><label class="form-label">Cargo Cut Off</label><input type="datetime-local" class="form-control form-control-sm" [(ngModel)]="awb.airCargoCutOff"></div>
+                <div class="col-md-6"><label class="form-label">Handling Information</label><input class="form-control form-control-sm" [(ngModel)]="awb.awbHandlingInfo"></div>
+                <div class="col-md-6"><label class="form-label">Declared Value for Carriage</label><input class="form-control form-control-sm" [(ngModel)]="awb.awbDeclaredCarriage" placeholder="NVD"></div>
+                <div class="col-md-6"><label class="form-label">Declared Value for Customs</label><input class="form-control form-control-sm" [(ngModel)]="awb.awbDeclaredCustoms" placeholder="NCV"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- cargo -->
+        <div class="sec-head mt-4"><span>Cargo &amp; Charges</span></div>
+        <div class="border border-top-0 rounded-bottom p-3">
+          <div class="row g-2">
+            <div class="col-md-2"><label class="form-label">No Of Pieces</label><input class="form-control form-control-sm" [(ngModel)]="awb.noOfPackages"></div>
+            <div class="col-md-2"><label class="form-label">Package Type</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.packageType">
+                <option value="">---</option>
+                <option *ngIf="awb.packageType && !packageTypes.includes(awb.packageType)" [value]="awb.packageType">{{ awb.packageType }}</option>
+                <option *ngFor="let p of packageTypes" [value]="p">{{ p }}</option></select></div>
+            <div class="col-md-2"><label class="form-label">Gross Wt</label><input class="form-control form-control-sm" [(ngModel)]="awb.grossWt"></div>
+            <div class="col-md-2"><label class="form-label">Unit</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.wtUnit"><option *ngFor="let w of wtUnits" [value]="w">{{ w }}</option></select></div>
+            <div class="col-md-2"><label class="form-label">Volume (CBM)</label><input class="form-control form-control-sm" [(ngModel)]="awb.volumeCbm"></div>
+            <div class="col-md-2"><label class="form-label">Chargeable Wt (KG)</label>
+              <input class="form-control form-control-sm" [value]="chg(awb) || ''" readonly title="Higher of gross weight and volume weight (1 CBM = 167 kg)"></div>
+
+            <div class="col-md-4"><label class="form-label">Dimension</label><input class="form-control form-control-sm" [(ngModel)]="awb.dimension" placeholder="L x W x H (CMS)"></div>
+            <div class="col-md-2"><label class="form-label">Rate Class</label>
+              <select class="form-select form-select-sm" [(ngModel)]="awb.awbRateClass"><option value="">---</option><option *ngFor="let c of rateClasses" [value]="c">{{ c }}</option></select></div>
+            <div class="col-md-2"><label class="form-label">Rate / KG</label><input type="number" class="form-control form-control-sm" [(ngModel)]="awb.awbRatePerKg"></div>
+            <div class="col-md-2"><label class="form-label">Total Freight</label><input class="form-control form-control-sm" [value]="freight(awb) ? (freight(awb) | number:'1.2-2') : ''" readonly></div>
+            <div class="col-md-2 d-flex align-items-end pb-1">
+              <div class="form-check"><input class="form-check-input" type="checkbox" id="awbDg" [(ngModel)]="awb.dgCargo"><label class="form-check-label" for="awbDg">DG Cargo</label></div>
+            </div>
+
+            <div class="col-md-6"><label class="form-label">Nature &amp; Quantity of Goods</label><textarea class="form-control" rows="3" [(ngModel)]="awb.goodsDescription"></textarea></div>
+            <div class="col-md-3"><label class="form-label">Marks &amp; Nos</label><textarea class="form-control" rows="3" [(ngModel)]="awb.marksAndNos"></textarea></div>
+            <div class="col-md-3"><label class="form-label">Remarks</label><textarea class="form-control" rows="3" [(ngModel)]="awb.awbRemarks"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-secondary-light me-auto" type="button" (click)="openBooking(awb)"><i class="ri-external-link-line me-1"></i>Open Booking</button>
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="save()"><i class="ri-save-line me-1"></i>{{ isSaving ? 'Saving…' : 'Save' }}</button>
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="print()" title="Saves, then prints — DRAFT watermark until the status is ISSUED"><i class="ri-printer-line me-1"></i>Print AWB</button>
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="labels()" title="One label per piece"><i class="ri-price-tag-3-line me-1"></i>Print Labels</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="close()"><i class="ri-close-circle-line me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>

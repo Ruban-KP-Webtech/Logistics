@@ -1,0 +1,278 @@
+
+<div id="loader" *ngIf="isLoading">
+    <img src="../assets/media/loader.svg" alt="">
+</div>
+
+
+<div class="main-content app-content" *ngIf="!isLoading">
+    <div class="container-fluid" style="padding: 20px 40px;">
+
+
+
+       <div class="row">
+         <div class="card custom-card">
+            <div class="card-header justify-content-between">
+                <div class="card-title">
+                    Employees List
+                </div>
+                <div class="d-flex flex-wrap gap-2 w-50"> <!-- Added w-100 -->
+                    <div class="flex-grow-1" style="min-width: 250px;"> <!-- Flex grow + min-width -->
+                        <input type="text" 
+                               class="form-control" 
+                               id="input-placeholder" 
+                               placeholder="Search Name, Mobile or Email..." [(ngModel)]="config.name" (keyup)="loadData(false)">
+                    </div>
+                    <div style="min-width: 150px;"> <!-- Minimum width for select -->
+                        <select class="form-control" 
+                                data-trigger 
+                                name="choices-single-default" 
+                                id="choices-single-default"
+                                [(ngModel)]="config.status" (change)="loadData(false)"
+                                style="width: 100%"> <!-- Force full width -->
+                            <option value="null">All Status...</option>
+                            <option value="1">Active</option>
+                            <option value="0">InActive</option>
+                        </select>
+                    </div>
+
+                  <button (click)="openEmp()" class="btn btn-success btn-wave me-2 waves-effect waves-light">
+                    <i class="bx bx-plus align-middle"></i> Create Employee
+                </button>
+
+                </div>
+            </div>
+             <div class="card-body p-0">
+              <div class="table-responsive">
+                <div class="row" style="width: 80% ">
+                  <div style="padding: 15px 12px;" class="dataTables_length" id="datatable-basic_length">
+                    <label style="font-weight: normal; text-align: left; white-space: nowrap;"> Show 
+                      <select [(ngModel)]="config.limit" (change)="loadData(false)" style="width: auto; display: inline-block;" name="datatable-basic_length" aria-controls="datatable-basic" class="form-select form-select-sm">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                      </select> entries
+                    </label>
+                  </div>
+                  </div>
+                    
+
+
+                  <table class="table text-nowrap">
+                      <thead class="table-primary">
+                        <tr>
+                            <th width="20" scope="col">S.No</th>
+                            <th scope="col">First Name</th>
+                            <th scope="col">Last Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Phone</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                          <tr *ngFor="let x of pData">
+                              <th scope="row">{{x.sno}}</th>
+                              <td >{{x.firstname}}</td>
+                              <td >{{x.lastname || '-'}}</td>
+                              <td>{{x.email}}</td>
+                              <td>{{x.phone}}</td>
+                              <td>
+                                <span *ngIf="x.status == 0" class="badge bg-danger-transparent"> InActive </span>
+                                <span *ngIf="x.status == 1" class="badge bg-success-transparent"> Active </span>
+                              </td>
+                              <td>
+                                <div class="hstack gap-2 fs-15">
+                                  <a (click)="editEmp(x)" href="javascript:void(0);" 
+                                  class="btn btn-icon btn-sm btn-success-transparent rounded-pill"><i
+                                      class="ri-edit-line"></i></a>
+                                  <a (click)="deleteEmp(x.id)" href="javascript:void(0);" 
+                                      class="btn btn-icon btn-sm btn-danger-transparent rounded-pill"><i
+                                  class="ri-delete-bin-line"></i></a>
+                                </div>
+                            </td>
+                          </tr>
+                      </tbody>
+                  </table>
+              </div>
+             </div>
+             <div class="card-footer"> 
+                 <div class="d-flex align-items-center"> 
+                     <div> Showing {{ pData.length }}  Entries of {{ config.totalItems - 1}}  <i class="bi bi-arrow-right ms-2 fw-semibold"></i> </div>
+                     <div class="ms-auto"> 
+                     <nav aria-label="Page navigation" class="pagination-style-4"> 
+                      <ul class="pagination mb-0">
+                        <li class="page-item" [class.disabled]="config.currentPage === 1">
+                          <a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage - 1)">Prev</a>
+                        </li>
+                      
+                        <li 
+                          *ngFor="let page of getPages()" 
+                          class="page-item" 
+                          [class.active]="page === config.currentPage">
+                          <a class="page-link" href="javascript:void(0);" (click)="pageChanged(page)">
+                            {{ page }}
+                          </a>
+                        </li>
+                      
+                        <li class="page-item" [class.disabled]="config.currentPage === getTotalPages()">
+                          <a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage + 1)">Next</a>
+                        </li>
+                      </ul>
+                      
+                         </nav> 
+                     </div> 
+                 </div> 
+             </div>
+         </div>              
+       </div>
+
+</div>
+</div>
+
+
+
+<div class="modal fade" id="modaldemo">
+    <div class="modal-dialog modal-lg modal-dialog-centered text-center" role="document">
+      <div class="modal-content modal-content-demo">
+        <div class="modal-header">
+          <h6 class="modal-title">Employee Details</h6>
+          <button type="button" aria-label="Close" class="btn-close" data-bs-dismiss="modal" (click)="closemodal()"></button>
+        </div>
+  
+        <form [formGroup]="user" (ngSubmit)="upsert()">
+          <div class="modal-body text-start">
+            <div class="row">
+             
+              <!-- First Name -->
+              <div class="mb-3 col-md-6">
+                <label for="firstname" class="form-label">First Name</label>
+                <input id="firstname" type="text" class="form-control" formControlName="firstname" placeholder="Enter first name">
+              </div>
+        
+              <!-- Last Name -->
+              <div class="mb-3 col-md-6">
+                <label for="lastname" class="form-label">Last Name</label>
+                <input id="lastname" type="text" class="form-control" formControlName="lastname" placeholder="Enter last name">
+              </div>
+        
+              
+              <div class="mb-3 col-md-6">
+                <label for="role" class="form-label">Designation (or) Role</label>
+                <input id="role" type="text" class="form-control" formControlName="role" placeholder="Enter Designation (or) Role">
+              </div>
+
+
+              
+              <div class="mb-3 col-md-6">
+                <label for="code" class="form-label">Emp Code</label>
+                <input id="code" type="text" class="form-control" formControlName="code" placeholder="Enter Employee Code">
+              </div>
+
+
+              <!-- Phone -->
+              <div class="mb-3 col-md-6">
+                <label for="phone" class="form-label">Phone</label>
+                <input id="phone" type="text" class="form-control" formControlName="phone" placeholder="Enter phone number">
+              </div>
+        
+        
+              <!-- Email -->
+              <div class="mb-3 col-md-6">
+                <label for="email" class="form-label">Email</label>
+                <input id="email" type="email" class="form-control" formControlName="email" placeholder="Enter email address">
+              </div>
+        
+              <!-- Password -->
+              <div *ngIf="!user.value.id" class="mb-3 col-md-6">
+                <label for="password" class="form-label">Password</label>
+                <input id="password" type="password" class="form-control" formControlName="password" placeholder="Enter password">
+              </div>
+
+
+
+
+              <div *ngIf="!user.value.id" class="mb-3 col-md-6">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input id="confirmPassword" type="confirmPassword" class="form-control" formControlName="confirmpassword" placeholder="confirm password">
+              </div>
+
+
+
+               <div class="row">
+               <div class="mb-3 col-md-6">
+                 <label for="profilePhoto" class="form-label"><i class="ri-attachment-line me-2"></i> Profile Image<span class="text-danger fs-12 ms-2"> NOTE : Recommended size: height: 130px × width: 150px .</span></label>
+                 <input id="profilePhoto" class="form-control" type="file" (change)="onImageChange($event, 'image')">
+               </div>
+
+               <div *ngIf="user.value.id" class="mb-3 col-md-6 d-flex align-items-center justify-content-center">               
+                 <img [src]="selectedSign" alt="" style="width: 150px; height: 150px;" class="img-fluid">
+               </div>
+              </div>
+              
+
+              <div *ngIf="user.value.id" class="mb-3 col-md-6">
+                <label for="maritalstatus" class="form-label"> Status</label>
+                <select id="maritalstatus" formControlName="status" class="form-select form-select-lg">
+                  <option value="0">In Active</option>
+                  <option value="1">Active</option>
+                </select>
+              </div>
+        
+      
+
+                <div class="col-xl-12">
+                  <label class="form-label d-block">Allowed Pages (Permissions)</label>
+                  <input #pageTagifyInput name='input-custom-dropdown' class="form-control some_class_name" placeholder='Type Page Name' >
+              </div>
+
+
+
+        
+            </div>
+          </div>
+        
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger-light btn-wave me-2 waves-effect waves-light" data-bs-dismiss="modal" (click)="closemodal()">Close</button>
+            <button *ngIf="user.value.id" type="submit" class="btn btn-primary">Save changes</button>
+            <button *ngIf="!user.value.id" type="submit" class="btn btn-success-light btn-wave me-0 waves-effect waves-light">Create Employee</button>
+          </div>
+        </form>
+        
+      </div>
+    </div>
+</div>
+  
+
+
+
+
+<div class="modal fade" id="modaldemo1">
+    <div class="modal-dialog modal-dialog-centered text-center" role="document">
+      <div class="modal-content modal-content-demo">
+        <div class="card bg-white border-0">
+          <div class="alert custom-alert1 alert-danger">
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close">
+              <i class="bi bi-x"></i>
+            </button>
+            <div class="text-center px-5 pb-0 svg-danger">
+              <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545">
+                <path d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 
+                  10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              <h5>Confirm Deletion</h5>
+              <p class="">Are you sure you want to delete this item? This action cannot be undone.</p>
+              <div>
+                <button (click)="cancelDelete()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+                <button (click)="confirmDelete()" class="btn btn-sm btn-danger m-1">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+

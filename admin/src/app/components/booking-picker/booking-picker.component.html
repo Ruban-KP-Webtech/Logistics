@@ -1,0 +1,26 @@
+<div class="input-group input-group-sm pp-wrap">
+  <input #box class="form-control form-control-sm text-uppercase" [value]="value" [readonly]="locked" [placeholder]="locked ? '' : placeholder"
+         autocomplete="off" (input)="onInput($event)" (focus)="show()" (keydown)="onKey($event)">
+  <button *ngIf="!locked && value" class="btn btn-light pp-clear" type="button" tabindex="-1" title="Clear" (click)="clear()"><i class="ri-close-line"></i></button>
+  <button *ngIf="!locked" class="btn btn-light pp-caret" type="button" tabindex="-1" title="Show bookings" (click)="toggle()"><i class="ri-arrow-down-s-line"></i></button>
+
+  <div class="pp-panel shadow" *ngIf="open" [ngStyle]="panelStyle" (mousedown)="$event.preventDefault()">
+    <div class="pp-head">
+      <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-1"></span>Searching…</span>
+      <span *ngIf="!loading && value.trim()">{{ results.length }} booking{{ results.length === 1 ? '' : 's' }} for “{{ value.trim() }}”</span>
+      <span *ngIf="!loading && !value.trim()">Latest bookings — type a booking no, shipper, consignee or invoice no</span>
+    </div>
+    <div class="pp-list">
+      <div class="pp-item" *ngFor="let b of results; let i = index" [class.active]="i === active" (mouseenter)="active = i" (click)="choose(b)">
+        <div class="pp-name">{{ parts(b.bookingNo)[0] }}<mark>{{ parts(b.bookingNo)[1] }}</mark>{{ parts(b.bookingNo)[2] }}
+          <span class="pp-code">{{ dmy(b.bookingDate) }}</span></div>
+        <div class="pp-sub">{{ b.shipper || '—' }}<span *ngIf="b.consignee"> → {{ b.consignee }}</span></div>
+        <div class="pp-sub" *ngIf="route(b) || b.invoiceNo"><i class="ri-ship-line"></i> {{ route(b) }}<span *ngIf="b.invoiceNo"> · INV {{ b.invoiceNo }}</span></div>
+      </div>
+      <div class="pp-empty" *ngIf="!loading && !results.length">
+        No booking found for “{{ value.trim() }}” — you can keep the typed text.
+        <div class="text-warning mt-1" *ngIf="note">{{ note }}</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,630 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Bill Listing</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">{{ isImport ? 'Imports' : 'Exports' }}</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ isImport ? 'Billing CHA' : 'Billing' }}</li>
+        </ol></nav>
+      </div>
+    </div>
+
+    <!-- ═══════════ FILTERS ═══════════ -->
+    <div class="card custom-card">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.billNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.bookingNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking Ref</label>
+            <input class="form-control form-control-sm" placeholder="ENTER" [(ngModel)]="config.bookingRef" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Status</label>
+            <div class="bl-status-dd">
+              <button type="button" class="form-select form-select-sm text-start" (click)="statusOpen = !statusOpen">{{ statusLabel }}</button>
+              <div class="bl-status-panel" *ngIf="statusOpen">
+                <label *ngFor="let s of statuses"><input type="checkbox" class="form-check-input m-0" [checked]="config.billStatus.includes(s.key)" (change)="toggleStatus(s.key)">{{ s.label }}</label>
+              </div>
+            </div></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill From Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.billFrom"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill To Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.billTo"></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking From Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.bookingFrom"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Booking To Date</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="config.bookingTo"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill Kind</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.billKind">
+              <option value="">All</option><option value="SELLING">Selling (Sales bill)</option><option value="PURCHASE">Buying (Purchase bill)</option>
+            </select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill To / Vendor</label>
+            <input class="form-control form-control-sm text-uppercase" placeholder="Company name" [(ngModel)]="config.billToName" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Applicable To</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.party"><option value="">FFR + CHA</option><option value="FFR">FFR</option><option value="CHA">CHA</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Financial Year</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.financialYear">
+              <option value="">All</option><option *ngFor="let y of financialYears" [value]="y">20{{ y.slice(0, 2) }}-{{ y.slice(2) }}</option>
+            </select></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">Container Nos</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Container Nos" [(ngModel)]="config.containerNos" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Bill Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.billType"><option value="">All</option><option *ngFor="let t of billTypes" [value]="t">{{ t }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="config.shipmentType"><option value="">All</option><option *ngFor="let s of shipmentTypes" [value]="s.value">{{ s.label }}</option></select></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Order By</label>
+            <div class="input-group input-group-sm">
+              <select class="form-select form-select-sm" [(ngModel)]="config.orderBy"><option *ngFor="let o of orderFields" [value]="o.key">{{ o.label }}</option></select>
+              <select class="form-select form-select-sm" style="max-width:80px" [(ngModel)]="config.sortingOrder"><option value="DESC">DSC</option><option value="ASC">ASC</option></select>
+            </div></div>
+          <div class="col-md-3 col-lg-2" *ngIf="!isImport"><label class="form-label">SB No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Sb No" [(ngModel)]="config.sbNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2" *ngIf="isImport"><label class="form-label">BE No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Be No" [(ngModel)]="config.beNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">Invoice No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Invoice No" [(ngModel)]="config.invoiceNo" (keyup.enter)="search()"></div>
+
+          <div class="col-md-3 col-lg-2"><label class="form-label">HBL / HAWB No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Hbl No" [(ngModel)]="config.hblNo" (keyup.enter)="search()"></div>
+          <div class="col-md-3 col-lg-2"><label class="form-label">MBL / MAWB No</label>
+            <input class="form-control form-control-sm" placeholder="ENTER Mbl No" [(ngModel)]="config.mblNo" (keyup.enter)="search()"></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-sm btn-primary-light" type="button" (click)="search()">Search <i class="ri-search-line ms-1 align-middle"></i></button>
+          <button class="btn btn-sm btn-warning-light" type="button" (click)="clear()">Clear <i class="ri-close-circle-line ms-1 align-middle"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ RESULTS ═══════════ -->
+    <div class="card custom-card">
+      <div class="card-header justify-content-between flex-wrap gap-2">
+        <div class="card-title">Search Results</div>
+        <div class="d-flex gap-2 align-items-center">
+          <button class="btn btn-sm btn-success-light" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+          <div class="input-group input-group-sm" style="width:260px">
+            <span class="input-group-text"><i class="ri-search-line"></i></span>
+            <input class="form-control" placeholder="Filter this page" [(ngModel)]="globalFilter">
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="px-3 pt-2 text-muted fs-12">Bills are created from an {{ isImport ? 'import' : 'export' }} booking (<b>Create Bill</b> in the booking popup). Up to 200 rows per page.</div>
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th width="70">Print</th><th width="70">View</th><th width="70">Delete</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='billStatus'">Bill Status</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='billNo'" (click)="sortBy('billNo')">Bill No <i class="ri-arrow-up-down-line"></i></th>
+                <th class="bl-sort" [class.on]="config.orderBy==='billDate'" (click)="sortBy('billDate')">Bill Date <i class="ri-arrow-up-down-line"></i></th>
+                <th class="bl-sort" [class.on]="config.orderBy==='billToName'" (click)="sortBy('billToName')">Bill To / Vendor <i class="ri-arrow-up-down-line"></i></th>
+                <th>Bill Type</th>
+                <!-- <th>Kind</th> -->
+                <th>FFR/CHA</th>
+                <th class="bl-sort" [class.on]="config.orderBy==='bookingNo'" (click)="sortBy('bookingNo')">Booking No <i class="ri-arrow-up-down-line"></i></th>
+                <th>Booking Date</th><th>Shipment Type</th>
+                <th class="text-end">Net</th><th class="text-end">GST</th>
+                <th class="text-end bl-sort" [class.on]="config.orderBy==='totalAmount'" (click)="sortBy('totalAmount')">Total <i class="ri-arrow-up-down-line"></i></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="16" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let b of shownBills">
+                  <td><button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" (click)="printRow(b)" title="Print"><i class="ri-printer-line"></i></button></td>
+                  <td><button class="btn btn-icon btn-sm btn-primary-transparent rounded-pill" type="button" (click)="openBill(b)" title="View"><i class="ri-eye-line"></i></button></td>
+                  <td><button *ngIf="b.billStatus === 'DRAFT_BILL' && !b.billNo" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" (click)="askDeleteRow(b)" title="Delete draft"><i class="ri-delete-bin-line"></i></button></td>
+                  <td><span class="badge" [ngClass]="statusClass(b.billStatus)">{{ b.billStatus }}</span></td>
+                  <td class="fw-semibold">{{ b.billNo || '—' }}</td>
+                  <td>{{ b.billDate | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ partyName(b) }}<span class="text-muted fs-12" *ngIf="b.billToBranch && b.billKind === 'SELLING'"> · {{ b.billToBranch }}</span></td>
+                  <td>{{ b.billType }}</td>
+                  <!-- <td><span class="badge" [ngClass]="b.billKind === 'SELLING' ? 'bg-primary-transparent' : 'bg-secondary-transparent'">{{ b.billKind === 'SELLING' ? 'Selling' : 'Buying' }}</span></td> -->
+                  <td>{{ b.party }}</td>
+                  <td>{{ b.bookingNo }}</td>
+                  <td>{{ b.bookingDate | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ shipLabel(b.shipmentType) }}</td>
+                  <td class="text-end">{{ b.netAmount | number:'1.2-2' }}</td>
+                  <td class="text-end">{{ b.gstAmount | number:'1.2-2' }}</td>
+                  <td class="text-end fw-semibold">{{ b.totalAmount | number:'1.2-2' }}</td>
+                </tr>
+                <tr *ngIf="!shownBills.length"><td colspan="16" class="text-center text-muted py-4">No bills found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex align-items-center flex-wrap gap-2">
+        <div>Showing {{ shownBills.length }} of {{ config.totalItems }}</div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <nav class="pagination-style-4"><ul class="pagination mb-0">
+            <li class="page-item" [class.disabled]="config.currentPage === 1"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage - 1)">Prev</a></li>
+            <li class="page-item" *ngFor="let p of pages" [class.active]="p === config.currentPage"><a class="page-link" href="javascript:void(0)" (click)="go(p)">{{ p }}</a></li>
+            <li class="page-item" [class.disabled]="config.currentPage === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(config.currentPage + 1)">Next</a></li>
+          </ul></nav>
+          <select class="form-select form-select-sm" style="width:auto" [(ngModel)]="config.limit" (ngModelChange)="config.currentPage = 1; load(true)">
+            <option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option><option [ngValue]="200">200</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ BILL DETAILS ═══════════════════════ -->
+<div class="modal fade" id="billModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content" *ngIf="bill">
+      <div class="modal-header bl-modal-head">
+        <h6 class="modal-title text-uppercase">
+          Bill Details
+          <span class="badge ms-2" [ngClass]="statusClass(bill.billStatus)">{{ bill.billStatus }}</span>
+          <span class="badge ms-1" [ngClass]="isSelling ? 'bg-primary-transparent' : 'bg-secondary-transparent'">{{ isSelling ? 'Selling' : 'Buying' }} · {{ bill.party }}</span>
+        </h6>
+        <button type="button" class="btn-close" (click)="closeBillByUser()"></button>
+      </div>
+
+      <div class="modal-body text-start">
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item"><a class="nav-link text-uppercase" [class.active]="detailTab==='DETAILS'" href="javascript:void(0)" (click)="detailTab='DETAILS'">Bill Details</a></li>
+          <li class="nav-item"><a class="nav-link text-uppercase" [class.active]="detailTab==='HISTORY'" href="javascript:void(0)" (click)="detailTab='HISTORY'; loadHistory()">History</a></li>
+        </ul>
+
+        <div class="alert alert-warning py-2 fs-13" *ngIf="!isDraft && bill.billStatus !== 'CANCELLED'"><i class="ri-lock-line me-1"></i>This bill is {{ bill.billStatus === 'FINAL_BILL' ? 'final' : 'printed' }} — to edit it, click <b>Back to Draft</b> (it keeps its bill no).</div>
+        <div class="alert alert-danger py-2 fs-13" *ngIf="bill.billStatus === 'CANCELLED'"><i class="ri-close-circle-line me-1"></i>Cancelled: {{ bill.cancelReason }}</div>
+
+        <ng-container *ngIf="detailTab === 'DETAILS'">
+          <fieldset [disabled]="!isDraft" class="bl-form">
+
+          <!-- ═════════ INVOICE PARTIES ═════════ -->
+          <div class="bl-sec-head">INVOICE PARTIES</div>
+          <div class="bl-sec-body">
+            <div class="row g-3">
+              <!-- BILL FROM -->
+              <div class="col-lg-4">
+                <div class="border rounded p-3 h-100">
+                  <div class="row g-2">
+                    <div class="col-7"><label class="form-label">BILL FROM</label>
+                      <select *ngIf="isSelling" class="form-select form-select-sm" [(ngModel)]="bill.billFromName"><option [value]="bill.billFromName">{{ bill.billFromName }}</option></select>
+                      <app-company-picker *ngIf="!isSelling" [(ngModel)]="bill.billFromName" [companies]="companies" [showAdd]="false" [readonly]="!isDraft" (picked)="onVendorPicked($event)"></app-company-picker></div>
+                    <div class="col-5"><label class="form-label">APPLICABLE TO</label>
+                      <select class="form-select form-select-sm" [(ngModel)]="bill.party"><option value="FFR">FFR</option><option value="CHA">CHA</option></select></div>
+                    <div class="col-12"><label class="form-label">NAME</label><input class="form-control form-control-sm" [value]="bill.billFromName || ''" readonly></div>
+                    <div class="col-12"><label class="form-label">ADDRESS</label><textarea class="form-control form-control-sm" rows="3" [(ngModel)]="bill.billFromAddress"></textarea></div>
+                    <ng-container *ngIf="!isSelling">
+                      <div class="col-12"><label class="form-label">GSTIN</label><input class="form-control form-control-sm text-uppercase" maxlength="15" [(ngModel)]="bill.billFromGstin" (ngModelChange)="recalc()"></div>
+                      <div class="col-6"><label class="form-label">VENDOR INVOICE NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.vendorInvoiceNo"></div>
+                      <div class="col-6"><label class="form-label">VENDOR INVOICE DATE</label><input type="date" class="form-control form-control-sm" [(ngModel)]="bill.vendorInvoiceDate"></div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+              <!-- BILL TO -->
+              <div class="col-lg-4">
+                <div class="border rounded p-3 h-100">
+                  <div class="row g-2">
+                    <div class="col-12"><label class="form-label d-flex align-items-center gap-2">BILL TO
+                        <label *ngIf="isSelling" class="form-check form-check-inline m-0 fw-normal" title="Bill a company that is not on this booking"><input class="form-check-input" type="checkbox" [(ngModel)]="bill.billToThirdParty"><span class="form-check-label">3Rd Party</span></label></label>
+                      <app-company-picker *ngIf="isSelling" [(ngModel)]="bill.billToName" [companies]="billToOptions" [showAdd]="false" [readonly]="!isDraft" (picked)="onBillToPicked($event)"></app-company-picker>
+                      <select *ngIf="!isSelling" class="form-select form-select-sm" [(ngModel)]="bill.billToName"><option [value]="bill.billToName">{{ bill.billToName }}</option></select></div>
+                    <div class="col-12"><label class="form-label">NAME</label><input class="form-control form-control-sm" [value]="bill.billToName || ''" readonly></div>
+                    <div class="col-6"><label class="form-label">BRANCH</label>
+                      <select *ngIf="isSelling" class="form-select form-select-sm" [ngModel]="bill.billToBranch" (ngModelChange)="applyBranch($event)">
+                        <option value="">---</option><option *ngFor="let c of billToBranches" [value]="c">{{ c }}</option></select>
+                      <input *ngIf="!isSelling" class="form-control form-control-sm" [(ngModel)]="bill.billToBranch"></div>
+                    <div class="col-6"><label class="form-label">CONTACT</label>
+                      <select class="form-select form-select-sm" [(ngModel)]="bill.billToContact">
+                        <option value="">---</option><option *ngFor="let c of billToContacts" [value]="c">{{ c }}</option></select></div>
+                    <div class="col-12"><label class="form-label">ADDRESS</label><textarea class="form-control form-control-sm" rows="3" [(ngModel)]="bill.billToAddress"></textarea></div>
+                  </div>
+                </div>
+              </div>
+              <!-- DELIVERY TO -->
+              <div class="col-lg-4">
+                <div class="border rounded p-3 h-100">
+                  <div class="row g-2">
+                    <div class="col-12"><label class="form-label d-flex align-items-center gap-2">DELIVERY TO
+                        <label class="form-check form-check-inline m-0 fw-normal" title="Deliver to a company that is not on this booking"><input class="form-check-input" type="checkbox" [(ngModel)]="bill.deliveryToThirdParty"><span class="form-check-label">3Rd Party</span></label></label>
+                      <app-company-picker [(ngModel)]="bill.deliveryToName" [companies]="deliveryToOptions" [showAdd]="false" [readonly]="!isDraft" (picked)="onDeliveryPicked($event)"></app-company-picker></div>
+                    <div class="col-12"><label class="form-label">NAME</label><input class="form-control form-control-sm" [value]="bill.deliveryToName || ''" readonly></div>
+                    <div class="col-12"><label class="form-label">BRANCH</label>
+                      <select class="form-select form-select-sm" [ngModel]="bill.deliveryToBranch" (ngModelChange)="applyDeliveryBranch($event)">
+                        <option value="">---</option><option *ngFor="let c of deliveryBranches" [value]="c">{{ c }}</option></select></div>
+                    <div class="col-12"><label class="form-label">ADDRESS</label><textarea class="form-control form-control-sm" rows="3" [(ngModel)]="bill.deliveryToAddress"></textarea></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═════════ INVOICE SUMMARY ═════════ -->
+          <div class="bl-sec-head">INVOICE SUMMARY</div>
+          <div class="bl-sec-body">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">BOOKING NO/DATE</label>
+                <div class="input-group input-group-sm">
+                  <input class="form-control form-control-sm" [value]="(bill.bookingNo || '') + (bill.bookingDate ? '/' + bill.bookingDate : '')" readonly>
+                  <a class="btn btn-light" href="javascript:void(0)" title="Open booking" (click)="openBooking()"><i class="ri-external-link-line"></i></a>
+                </div></div>
+              <div class="col-md-3"><label class="form-label">BILL TYPE</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.billType" [class.is-invalid]="isDraft && !bill.billType">
+                  <option value="">---SELECT---</option>
+                  <option *ngIf="bill.billType && !billTypes.includes(bill.billType)" [value]="bill.billType">{{ bill.billType }}</option>
+                  <option *ngFor="let t of billTypes" [value]="t">{{ t }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">BILL NO</label><input class="form-control form-control-sm egrer" [value]="bill.billNo || ''" placeholder="Given when finalised" readonly></div>
+              <div class="col-md-3"><label class="form-label">BILL DATE</label><input type="date" class="form-control form-control-sm" [(ngModel)]="bill.billDate"></div>
+
+              <div class="col-md-3"><label class="form-label">STATUS</label><input class="form-control form-control-sm" [value]="bill.billStatus" readonly></div>
+              <div class="col-md-3"><label class="form-label">PREFIX</label><input class="form-control form-control-sm text-uppercase" maxlength="10" [(ngModel)]="bill.prefix"></div>
+              <div class="col-md-3"><label class="form-label">MBL NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.mblNo"></div>
+              <div class="col-md-3"><label class="form-label">HBL NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.hblNo"></div>
+
+              <div class="col-md-3"><label class="form-label">INVOICE NO</label><input class="form-control form-control-sm" placeholder="ENTER Invoice No" [(ngModel)]="bill.invoiceNo"></div>
+              <div class="col-md-3" *ngIf="!isImport"><label class="form-label">SB/BE NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.sbNo"></div>
+              <div class="col-md-3" *ngIf="isImport"><label class="form-label">BE NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.beNo"></div>
+              <div class="col-md-3"><label class="form-label">NO OF CONTAINER</label><input class="form-control form-control-sm" [(ngModel)]="bill.noOfContainer"></div>
+              <div class="col-md-3"><label class="form-label">NO OF PACKAGES</label><input class="form-control form-control-sm" [(ngModel)]="bill.noOfPackages"></div>
+
+              <div class="col-md-3"><label class="form-label">VESSEL</label><input class="form-control form-control-sm" [(ngModel)]="bill.vessel"></div>
+              <div class="col-md-3"><label class="form-label">VOYAGE NO</label><input class="form-control form-control-sm" [(ngModel)]="bill.voyageNo"></div>
+              <div class="col-md-3"><label class="form-label">MOVEMENT DATE</label><input type="date" class="form-control form-control-sm" title="ENTER Movement Date" [(ngModel)]="bill.movementDate"></div>
+              <div class="col-md-3"><label class="form-label">PARTY REFNO</label><input class="form-control form-control-sm" placeholder="ENTER Party Refno" [(ngModel)]="bill.partyRefNo"></div>
+
+              <div class="col-md-3"><label class="form-label">BANK ACCOUNT</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.bankAccount"><option value="">---</option><option *ngFor="let a of bankAccounts" [value]="a">{{ a }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">PLACE OF SUPPLY</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.placeOfSupply" (ngModelChange)="recalc()">
+                  <option value="">---</option><option *ngIf="bill.placeOfSupply && !states.includes(bill.placeOfSupply)" [value]="bill.placeOfSupply">{{ bill.placeOfSupply }}</option>
+                  <option *ngFor="let s of states" [value]="s">{{ s }}</option></select></div>
+              <div class="col-md-6"></div>
+
+              <div class="col-md-6"><label class="form-label">CONTAINER NOS</label><textarea class="form-control form-control-sm" rows="6" [(ngModel)]="bill.containerNos"></textarea></div>
+              <div class="col-md-6"><label class="form-label">DESCRIPTION</label><textarea class="form-control form-control-sm" rows="6" placeholder="ENTER Description" [(ngModel)]="bill.description"></textarea></div>
+            </div>
+          </div>
+
+          <!-- ═════════ INVOICE DETAILS ═════════ -->
+          <div class="bl-sec-head">INVOICE DETAILS</div>
+          <div class="bl-sec-body">
+
+            <!-- BOOKING RATES: booking lines not on any bill yet -->
+            <div class="bl-sub">
+              <div class="bl-sub-head">BOOKING RATES</div>
+              <div class="bl-sub-body" [class.bl-drop]="dragFrom === 'ITEMS'" (dragover)="allowDrop($event, 'ITEMS')" (drop)="dropToRates($event)">
+                <div class="d-flex justify-content-end flex-wrap gap-2 mb-2">
+                  <span class="fs-11 text-muted me-auto align-self-center" *ngIf="isDraft && shownRates.length">Tick the rates you want and click <i class="ri-arrow-down-line"></i> to move them to Bill Items. Rates left here stay for the next bill.</span>
+                  <button class="btn btn-sm btn-secondary" type="button" (click)="addLine()"><i class="ri-add-circle-line me-1"></i>ADD</button>
+                  <button class="btn btn-sm btn-secondary" type="button" (click)="getRatesFromQuotation()">Get Rates From Quotation</button>
+                  <button class="btn btn-sm btn-secondary" type="button" (click)="openContractRates()" [disabled]="!isDraft">Get Rates From Contract</button>
+                </div>
+                <!-- Bill To = consignee → buyer (B) rates only, = shipper → seller (S) rates only, anyone else → all -->
+                <div *ngIf="rateSide" class="alert alert-info py-1 px-2 fs-12 mb-2">
+                  Bill To is the booking's <b>{{ rateSide === 'B' ? 'Consignee (buyer)' : 'Shipper (seller)' }}</b> — showing only
+                  <b>{{ rateSide }}</b> rates.<span *ngIf="hiddenRateCount"> {{ hiddenRateCount }} {{ rateSide === 'B' ? 'S' : 'B' }} rate{{ hiddenRateCount > 1 ? 's' : '' }} hidden — bill them to the {{ rateSide === 'B' ? 'shipper' : 'consignee' }}.</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-sm align-middle mb-0 bl-items text-nowrap">
+                    <thead class="table-primary"><tr class="fs-11 text-uppercase">
+                      <th *ngIf="isDraft" width="34" class="text-center"><input class="form-check-input" type="checkbox" title="Select all"
+                        [checked]="allRatesPicked" [disabled]="!shownRates.length" (change)="pickAllRates($any($event.target).checked)"></th>
+                      <th>Charge Type</th><th>No Of Units</th><th>Rate/Unit</th><th>Currency</th><th>Exchange Rate</th>
+                      <th class="text-end">Net Amt (LC)</th><th>Tax %</th><th class="text-end">Tax Amt (LC)</th><th class="text-end">Gross Amt (LC)</th>
+                      <th class="text-end">Net Amt (FC)</th><th class="text-end">Tax Amt (FC)</th><th class="text-end">Gross Amt (FC)</th><th>Remarks</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let r of shownRates" [attr.draggable]="isDraft" (dragstart)="dragStart($event, 'RATES', r)" (dragend)="dragEnd()"
+                          [class.bl-grab]="isDraft" [class.table-active]="r.picked" (click)="isDraft && (r.picked = !r.picked)">
+                        <td *ngIf="isDraft" class="text-center" (click)="$event.stopPropagation()"><input class="form-check-input" type="checkbox" [(ngModel)]="r.picked"></td>
+                        <td>{{ r.chargeType }} <span class="badge bg-light text-muted ms-1" title="Payable by">{{ r.payableBy }}</span></td>
+                        <td>{{ r.noOfUnits }}</td><td>{{ r.ratePerUnit }}</td><td>{{ r.currency }}</td><td>{{ r.exchangeRate }}</td>
+                        <td class="bl-num">{{ r.netLc | number:'1.2-2' }}</td><td>{{ r.taxPct }}</td><td class="bl-num">{{ r.taxLc | number:'1.2-2' }}</td>
+                        <td class="bl-num">{{ r.grossLc | number:'1.2-2' }}</td><td class="bl-num">{{ r.netFc | number:'1.2-2' }}</td>
+                        <td class="bl-num">{{ r.taxFc | number:'1.2-2' }}</td><td class="bl-num">{{ r.grossFc | number:'1.2-2' }}</td>
+                        <td>{{ r.remarks }}</td>
+                      </tr>
+                      <tr *ngIf="!shownRates.length"><td colspan="14" class="text-muted">{{ hiddenRateCount ? 'No ' + rateSide + ' rates left for this Bill To' : 'No un-billed rates left on this booking' }}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- move the ticked rates down -->
+            <div class="text-center my-2" *ngIf="isDraft">
+              <button class="btn btn-primary btn-sm px-4" type="button" [disabled]="!pickedRates.length" (click)="movePickedToItems()"
+                title="Move the ticked rates to Bill Items"><i class="ri-arrow-down-line fs-16 align-middle"></i>
+                <span class="ms-1">{{ pickedRates.length ? 'Move ' + pickedRates.length + ' to Bill Items' : 'Tick rates to move' }}</span></button>
+            </div>
+
+            <!-- BILL ITEMS -->
+            <div class="bl-sub mb-0">
+              <div class="bl-sub-head">BILL ITEMS</div>
+              <div class="bl-sub-body" [class.bl-drop]="dragFrom === 'RATES'" (dragover)="allowDrop($event, 'RATES')" (drop)="dropToItems($event)">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-sm align-middle mb-0 bl-items text-nowrap">
+                    <thead class="table-primary"><tr class="fs-11 text-uppercase">
+                      <th style="min-width:200px">Charge Type</th><th>No Of Units</th><th>Rate/Unit</th><th style="min-width:120px">Unit</th><th>Currency</th><th>Exchange Rate</th>
+                      <th class="text-end">Net Amt (LC)</th><th>Tax %</th><th class="text-end">Tax Amt (LC)</th><th class="text-end">Gross Amt (LC)</th>
+                      <th class="text-end">Net Amt (FC)</th><th class="text-end">Tax Amt (FC)</th><th class="text-end">Gross Amt (FC)</th><th>Remarks</th><th *ngIf="isDraft">Action</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let it of bill.items; let i = index" [attr.draggable]="isDraft && !!it.source" (dragstart)="dragStart($event, 'ITEMS', it)" (dragend)="dragEnd()">
+                        <td><input class="form-control form-control-sm text-uppercase" [(ngModel)]="it.chargeType">
+                          <span *ngIf="it.contractNo" class="badge bg-success-transparent mt-1" [title]="contractNote(it)"><i class="ri-file-list-3-line me-1"></i>CONTRACT {{ it.contractNo }}<span *ngIf="discountPct(it)"> −{{ discountPct(it) }}%</span></span></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm" style="width:80px" [(ngModel)]="it.noOfUnits" (ngModelChange)="recalcLine(it)"></td>
+                        <td><input type="number" min="0" class="form-control form-control-sm" style="width:110px" [(ngModel)]="it.ratePerUnit" (ngModelChange)="recalcLine(it)"></td>
+                        <td><select class="form-select form-select-sm" [(ngModel)]="it.unit">
+                          <option value="">--</option>
+                          <option *ngIf="!hasUnit(it.unit)" [value]="it.unit">{{ it.unit }}</option>
+                          <option *ngFor="let u of unitOptions" [value]="u">{{ u }}</option></select></td>
+                        <td><select class="form-select form-select-sm" [(ngModel)]="it.currency" (ngModelChange)="recalcLine(it)">
+                          <option *ngIf="it.currency && !currencies.includes(it.currency)" [value]="it.currency">{{ it.currency }}</option>
+                          <option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select></td>
+                        <td><input type="number" min="0" step="0.0001" class="form-control form-control-sm" style="width:90px" [(ngModel)]="it.exchangeRate" [disabled]="it.currency === 'INR'" (ngModelChange)="recalcLine(it)"></td>
+                        <td class="bl-num">{{ it.netLc | number:'1.2-2' }}</td>
+                        <td><input type="number" min="0" class="form-control form-control-sm" style="width:70px" [(ngModel)]="it.taxPct" (ngModelChange)="recalcLine(it)"></td>
+                        <td class="bl-num">{{ it.taxLc | number:'1.2-2' }}</td>
+                        <td class="bl-num fw-semibold">{{ it.grossLc | number:'1.2-2' }}</td>
+                        <td class="bl-num">{{ it.netFc | number:'1.2-2' }}</td>
+                        <td class="bl-num">{{ it.taxFc | number:'1.2-2' }}</td>
+                        <td class="bl-num">{{ it.grossFc | number:'1.2-2' }}</td>
+                        <td><input class="form-control form-control-sm" style="min-width:120px" [(ngModel)]="it.remarks"></td>
+                        <td *ngIf="isDraft" class="text-center text-nowrap">
+                          <button *ngIf="it.source && it.source.set !== 'PURCHASE_BILL'" class="btn btn-icon btn-sm btn-secondary-transparent rounded-pill" type="button" title="Back to Booking Rates" (click)="removeLine(i)"><i class="ri-arrow-up-line"></i></button>
+                          <button *ngIf="!it.source || it.source.set === 'PURCHASE_BILL'" class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" title="Remove" (click)="removeLine(i)"><i class="ri-delete-bin-line"></i></button></td>
+                      </tr>
+                      <tr *ngIf="!bill.items.length"><td colspan="15" class="text-muted">No records found — add rates from Booking Rates</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-end mt-2">
+                  <button class="btn btn-sm btn-primary" type="button" (click)="openSaveAsContract()" [disabled]="!bill.items.length"><i class="ri-save-line me-1"></i>SAVE AS CONTRACT</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═════════ INVOICE TOTAL SUMMARY ═════════ -->
+          <div class="bl-sec-head">INVOICE TOTAL SUMMARY</div>
+          <div class="bl-sec-body">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">NET AMOUNT</label><input class="form-control form-control-sm" [value]="bill.netAmount" readonly></div>
+              <div class="col-md-3"><label class="form-label">GST AMOUNT
+                <small class="text-muted fw-normal" *ngIf="bill.gstSplit?.igst">(IGST)</small><small class="text-muted fw-normal ms-1" *ngIf="+bill.gstAmount" [title]="gstRule">ⓘ</small><small class="text-muted fw-normal" *ngIf="bill.gstSplit?.cgst">(CGST {{ bill.gstSplit.cgst }} + SGST {{ bill.gstSplit.sgst }})</small></label>
+                <input class="form-control form-control-sm" [value]="bill.gstAmount" readonly></div>
+              <div class="col-md-3"><label class="form-label">TOTAL AMOUNT</label><input class="form-control form-control-sm fw-semibold" [value]="bill.totalAmount" readonly></div>
+              <div class="col-md-3"><label class="form-label">ROUNDING MODE</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.roundingMode" (ngModelChange)="recalc()"><option *ngFor="let r of roundingModes" [value]="r">{{ r }}</option></select></div>
+
+              <div class="col-12"><label class="form-label">AMOUNT IN WORDS</label><input class="form-control form-control-sm" [value]="bill.amountInWords" readonly></div>
+
+              <div class="col-md-3"><label class="form-label">PRINT FORMAT</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.printFormat"><option value="">---</option><option *ngFor="let f of printFormats" [value]="f">{{ f }}</option></select></div>
+              <div class="col-md-3 d-flex align-items-end"><label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="bill.taxExemption" (ngModelChange)="recalc()"><span class="form-check-label">TAX EXEMPTION</span></label></div>
+              <div class="col-md-3 d-flex align-items-end"><label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="bill.rcm"><span class="form-check-label">RCM</span></label></div>
+              <div class="col-md-3 d-flex align-items-end"><label class="form-check mb-1"><input class="form-check-input" type="checkbox" [(ngModel)]="bill.isSez"><span class="form-check-label">IS SEZ</span></label></div>
+
+              <div class="col-md-3"><label class="form-label">ESTIMATE TDS PER</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.estimateTdsPer" (ngModelChange)="recalc()"><option *ngFor="let t of tdsPercents" [ngValue]="t">{{ t }}</option></select></div>
+              <div class="col-md-3"><label class="form-label">ESTIMATE TDS AMOUNT</label><input class="form-control form-control-sm" [value]="bill.estimateTdsAmount" readonly></div>
+              <div class="col-md-3"><label class="form-label">IMAGE HEAD</label>
+                <select class="form-select form-select-sm" [(ngModel)]="bill.imageHead"><option value="YES">YES</option><option value="NO">NO</option></select></div>
+              <div class="col-md-3"><label class="form-label">CREDIT PERIOD(DAYS)</label><input type="number" min="0" class="form-control form-control-sm" [(ngModel)]="bill.creditPeriod"></div>
+
+              <div class="col-md-3"><label class="form-label">FOREIGN CURR 1</label><input class="form-control form-control-sm" [value]="bill.foreignCurr1 || ''" readonly></div>
+              <div class="col-md-3"><label class="form-label">AMOUNT 1</label><input class="form-control form-control-sm" [value]="bill.foreignCurr1 ? bill.foreignAmount1 : 0" readonly></div>
+              <div class="col-md-3"><label class="form-label">FOREIGN CURR 2</label><input class="form-control form-control-sm" [value]="bill.foreignCurr2 || ''" readonly></div>
+              <div class="col-md-3"><label class="form-label">AMOUNT 2</label><input class="form-control form-control-sm" [value]="bill.foreignCurr2 ? bill.foreignAmount2 : 0" readonly></div>
+
+              <div class="col-12"><label class="form-label">REMARKS</label><textarea class="form-control form-control-sm" rows="2" placeholder="ENTER Remarks" [(ngModel)]="bill.remarks"></textarea></div>
+            </div>
+          </div>
+          </fieldset>
+        </ng-container>
+
+        <!-- ── history ── -->
+        <div *ngIf="detailTab === 'HISTORY'" class="table-responsive">
+          <table class="table table-bordered text-nowrap align-middle">
+            <thead class="table-primary"><tr><th>Action</th><th>Field</th><th>Old Value</th><th>New Value</th><th>Changed By</th><th>Changed Date</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let h of history"><td><span class="badge" [ngClass]="historyClass(h.actionKey)">{{ h.action }}</span></td><td>{{ h.field }}</td><td class="text-wrap">{{ h.oldValue }}</td><td class="text-wrap">{{ h.newValue }}</td><td>{{ h.changedBy }}</td><td>{{ h.changedDate | date:'dd-MM-yyyy HH:mm' }}</td></tr>
+              <tr *ngIf="!history.length"><td colspan="6" [class.text-danger]="historyError" [class.text-muted]="!historyError">{{ historyError || 'No records found' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button *ngIf="isDraft && !bill.billNo" class="btn btn-sm btn-danger-light me-auto" type="button" (click)="deleteDraft()"><i class="ri-delete-bin-line me-1"></i>Delete Draft</button>
+        <span *ngIf="isDraft && bill.billNo" class="me-auto fs-12 text-muted align-self-center">Editing bill <b>{{ bill.billNo }}</b> — Finalise keeps the same number</span>
+        <button *ngIf="bill.billStatus === 'FINAL_BILL' || bill.billStatus === 'PRINTED_BILL'" class="btn btn-sm btn-warning me-auto" type="button" (click)="openRevert()"
+                title="Make the bill editable again — it keeps its bill no"><i class="ri-arrow-go-back-line me-1"></i>Back to Draft</button>
+        <button *ngIf="isDraft" class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="save()"><i class="ri-save-line me-1"></i>Save</button>
+        <button *ngIf="isDraft" class="btn btn-sm btn-success" type="button" [disabled]="isSaving" (click)="finalize()"><i class="ri-check-double-line me-1"></i>{{ bill.billNo ? 'Finalise Again' : 'Finalise & Get Bill No' }}</button>
+        <ng-container *ngIf="!isDraft && bill.billStatus !== 'CANCELLED' && isSelling">
+          <button class="btn btn-sm btn-success" type="button" (click)="comingSoon()"><i class="ri-add-circle-line me-1"></i>Create Receipt</button>
+          <button class="btn btn-sm btn-primary" type="button" (click)="comingSoon()"><i class="ri-file-text-line me-1"></i>E INVOICE DETAILS</button>
+        </ng-container>
+        <button class="btn btn-sm btn-primary" type="button" (click)="print()"><i class="ri-printer-line me-1"></i>{{ bill.billStatus === 'PRINTED_BILL' ? 'REPRINT' : 'PRINT' }}</button>
+        <button *ngIf="!isDraft && bill.billStatus !== 'CANCELLED' && isSelling" class="btn btn-sm btn-primary" type="button" (click)="comingSoon()">ARRIVAL NOTICE</button>
+        <button *ngIf="bill.billStatus !== 'CANCELLED' && !isDraft" class="btn btn-sm btn-danger" type="button" (click)="openCancel()"><i class="ri-close-circle-line me-1"></i>Cancel Bill</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="closeBillByUser()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Back to Draft reason -->
+<div class="modal fade" id="billRevertModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Edit bill {{ bill?.billNo }}</h6><button type="button" class="btn-close" (click)="closeRevert()"></button></div>
+      <div class="modal-body text-start">
+        <p class="mb-2 text-muted">The bill goes back to <b>DRAFT</b> so you can change it. It keeps its bill no — <b>Finalise Again</b> when done. The reason is kept in History.</p>
+        <label class="form-label">Reason <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="3" [(ngModel)]="revertReason" placeholder="e.g. wrong GSTIN / rate correction"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-warning" type="button" (click)="confirmRevert()"><i class="ri-arrow-go-back-line me-1"></i>Back to Draft</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeRevert()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel reason -->
+<div class="modal fade" id="billCancelModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Cancel bill {{ bill?.billNo }}</h6><button type="button" class="btn-close" (click)="closeCancel()"></button></div>
+      <div class="modal-body text-start">
+        <p class="mb-2 text-muted">The bill keeps its number and shows as CANCELLED. Its booking lines can then be billed again.</p>
+        <label class="form-label">Reason <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="3" [(ngModel)]="cancelReason"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-danger" type="button" (click)="confirmCancel()">Cancel Bill</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeCancel()">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Delete a draft bill (bin in the list) ═════════════ -->
+<div class="modal fade" id="billDeleteModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Delete Draft Bill</h6><button type="button" class="btn-close" (click)="closeDeleteRow()"></button></div>
+      <div class="modal-body text-start">
+        Delete this draft bill{{ deleting?.bookingNo ? ' of booking ' + deleting.bookingNo : '' }}{{ partyName(deleting || {}) ? ' for ' + partyName(deleting || {}) : '' }}?
+        Its booking rates go back to <b>Booking Rates</b> and can be billed again. Final bills can only be cancelled.
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-danger" type="button" (click)="confirmDeleteRow()">Delete</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeDeleteRow()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ GET RATES FROM CONTRACT ═════════ -->
+<div class="modal fade" id="billContractModal" data-bs-backdrop="static" style="z-index:1065">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content" style="box-shadow:0 1rem 3rem rgba(0,0,0,.45)">
+      <div class="modal-header"><h6 class="modal-title text-uppercase">Get Rates From Contract — {{ isSelling ? 'sales bill (selling rates)' : 'purchase bill (buying rates)' }}</h6>
+        <button type="button" class="btn-close" (click)="closeContractRates()"></button></div>
+      <div class="modal-body text-start" *ngIf="bill">
+        <div class="row g-3 align-items-end mb-3">
+          <div class="col-md-4"><label class="form-label">Contract of (company)</label>
+            <select class="form-select form-select-sm" [(ngModel)]="ctrCompany" (ngModelChange)="loadContractLines()">
+              <option *ngFor="let c of ctrCompanies" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-8 fs-12 text-muted">
+            Contracts of <b class="text-dark">{{ ctrCompany }}</b> (and "any customer" contracts) valid on <b class="text-dark">{{ ctrDate | date:'dd-MM-yyyy' }}</b>
+            for {{ ctrShipmentType || 'any shipment type' }} · {{ printInfo?.originPort || 'any' }} → {{ printInfo?.destinationPort || 'any' }}.
+          </div>
+        </div>
+        <div *ngIf="ctrLoading" class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Loading contracts…</div>
+        <div *ngIf="!ctrLoading && !ctrLines.length" class="alert alert-warning mb-0">
+          No contract is valid for {{ ctrCompany }} on this date for this shipment type and route. Check the contract's Customer, Shipment Type, ports and Valid From / To.</div>
+        <div class="table-responsive" *ngIf="!ctrLoading && ctrLines.length">
+          <table class="table table-bordered table-sm align-middle text-nowrap mb-0">
+            <thead class="table-primary"><tr class="fs-11 text-uppercase">
+              <th><input class="form-check-input" type="checkbox" [checked]="ctrAllPicked" (change)="ctrToggleAll($any($event.target).checked)"></th>
+              <th>Contract</th><th>Charge Type</th><th>Unit</th><th>Container</th><th>Currency</th>
+              <th class="text-end">Standard</th><th class="text-end">Contract Rate</th><th style="width:110px">No Of Units</th><th class="text-end">Tax %</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let l of ctrLines" [class.text-muted]="!l.pick">
+                <td><input class="form-check-input" type="checkbox" [(ngModel)]="l.pick" [disabled]="!(l.rate > 0)"></td>
+                <td>{{ l.contractNo }}<div class="fs-11 text-muted">{{ l.company || 'ANY CUSTOMER' }} · till {{ l.validTo | date:'dd-MM-yyyy' }}</div></td>
+                <td class="fw-semibold">{{ l.chargeType }}
+                  <span *ngIf="l.already" class="badge bg-info-transparent ms-1">ALREADY ON BILL</span>
+                  <span *ngIf="!l.inShipment" class="badge bg-warning-transparent ms-1">NOT IN THIS BOOKING</span></td>
+                <td>{{ l.unit }}</td><td>{{ l.containerType || 'ALL' }}</td><td>{{ l.currency }}</td>
+                <td class="text-end text-muted">{{ stdRateOf(l.chargeType) ? (stdRateOf(l.chargeType) | number:'1.2-2') : '—' }}</td>
+                <td class="text-end fw-semibold text-success">{{ l.rate | number:'1.2-2' }}
+                  <div class="fs-11" *ngIf="stdRateOf(l.chargeType) > l.rate && l.rate > 0">−{{ ((stdRateOf(l.chargeType) - l.rate) / stdRateOf(l.chargeType)) * 100 | number:'1.0-0' }}%</div></td>
+                <td><input type="number" min="0" class="form-control form-control-sm" [(ngModel)]="l.qty" [disabled]="!l.pick"></td>
+                <td class="text-end">{{ l.gst ? l.gstPer : 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-wrap gap-3 align-items-end mt-3" *ngIf="ctrCurrencies.length">
+          <span class="fs-12 text-muted">Exchange rate to INR:</span>
+          <div *ngFor="let cur of ctrCurrencies" class="input-group input-group-sm" style="width:170px">
+            <span class="input-group-text">{{ cur }}</span><input type="number" min="0" class="form-control" [(ngModel)]="ctrExRates[cur]" placeholder="INR"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="!ctrPicked" (click)="addContractLines()">
+          <i class="ri-download-2-line me-1"></i>Add {{ ctrPicked || '' }} to Bill Items</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeContractRates()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ SAVE AS CONTRACT ═════════ -->
+<div class="modal fade" id="billSaveContractModal" data-bs-backdrop="static" style="z-index:1065">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content" style="box-shadow:0 1rem 3rem rgba(0,0,0,.45)">
+      <div class="modal-header"><h6 class="modal-title text-uppercase">Save Bill Items As Contract</h6>
+        <button type="button" class="btn-close" (click)="closeSaveAsContract()"></button></div>
+      <div class="modal-body text-start" *ngIf="sac.lines">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><label class="form-label">Contract Name <span class="text-danger">*</span></label>
+            <input class="form-control form-control-sm" [(ngModel)]="sac.contractName"></div>
+          <div class="col-md-4"><label class="form-label">Customer</label>
+            <select class="form-select form-select-sm" [(ngModel)]="sac.company">
+              <option value="">BLANK = ANY CUSTOMER</option>
+              <option *ngIf="sac.company && !ctrCompanies.includes(sac.company)" [value]="sac.company">{{ sac.company }}</option>
+              <option *ngFor="let c of ctrCompanies" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-4"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="sac.shipmentType">
+              <option value="">BLANK = ANY</option>
+              <option *ngFor="let s of shipmentTypes" [value]="s.value">{{ s.label }}</option></select></div>
+          <div class="col-md-4"><label class="form-label">Origin Port</label>
+            <input class="form-control form-control-sm text-uppercase" [(ngModel)]="sac.originPort" placeholder="BLANK = ANY"></div>
+          <div class="col-md-4"><label class="form-label">Destination Port</label>
+            <input class="form-control form-control-sm text-uppercase" [(ngModel)]="sac.destinationPort" placeholder="BLANK = ANY"></div>
+          <div class="col-md-2"><label class="form-label">Valid From <span class="text-danger">*</span></label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="sac.validFrom"></div>
+          <div class="col-md-2"><label class="form-label">Valid To <span class="text-danger">*</span></label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="sac.validTo"></div>
+          <div class="col-md-12 d-flex gap-2 align-items-center">
+            <span class="fs-12 text-muted">Period:</span>
+            <button class="btn btn-sm btn-light" type="button" (click)="sacPeriod(1)">1 month</button>
+            <button class="btn btn-sm btn-light" type="button" (click)="sacPeriod(3)">3 months</button>
+            <button class="btn btn-sm btn-light" type="button" (click)="sacPeriod(6)">6 months</button>
+            <button class="btn btn-sm btn-light" type="button" (click)="sacPeriod(12)">1 year</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm align-middle text-nowrap mb-0">
+            <thead class="table-primary"><tr class="fs-11 text-uppercase"><th></th><th>Charge Type</th><th>Unit</th><th>Currency</th>
+              <th class="text-end">Buying Rate</th><th class="text-end">Selling Rate</th><th class="text-end">GST %</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let l of sac.lines" [class.text-muted]="!l.pick">
+                <td><input class="form-check-input" type="checkbox" [(ngModel)]="l.pick"></td>
+                <td class="fw-semibold">{{ l.chargeType }}</td><td>{{ l.unit || '—' }}</td><td>{{ l.currency }}</td>
+                <td style="width:130px"><input type="number" min="0" class="form-control form-control-sm text-end" [(ngModel)]="l.buyingRate"></td>
+                <td style="width:130px"><input type="number" min="0" class="form-control form-control-sm text-end" [(ngModel)]="l.sellingRate"></td>
+                <td class="text-end">{{ l.gst ? l.gstPer : 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fs-11 text-muted mt-2">Saved under {{ (sac.shipmentType || '').includes('IMP') ? 'Import → Contract IMP' : 'Export → Export Contract' }}. Bookings, quotations and bills for this customer will then pick these rates up.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="sacSaving || !sacPicked" (click)="saveAsContract()">
+          <i class="ri-save-line me-1"></i>{{ sacSaving ? 'Saving…' : 'Save Contract (' + sacPicked + ' lines)' }}</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeSaveAsContract()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

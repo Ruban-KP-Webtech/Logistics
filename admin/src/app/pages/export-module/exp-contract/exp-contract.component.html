@@ -1,0 +1,220 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">{{ isImport ? 'Contract IMP' : 'Contract (EXP)' }}</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">{{ isImport ? 'Import' : 'Export' }}</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Contract</li>
+        </ol></nav>
+      </div>
+      <button class="btn btn-sm btn-success-light" type="button" (click)="openNew()">New Contract <i class="ri-add-line ms-1 align-middle"></i></button>
+    </div>
+
+    <!-- filters -->
+    <div class="card custom-card">
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4"><label class="form-label">Search</label>
+            <input class="form-control form-control-sm" placeholder="Contract no, name, customer, port" [(ngModel)]="filter.search" (keyup.enter)="load()"></div>
+          <div class="col-md-2"><label class="form-label">Validity</label>
+            <select class="form-select form-select-sm" [(ngModel)]="filter.validity" (change)="load()">
+              <option value="">All</option><option value="ACTIVE">Active</option><option value="UPCOMING">Upcoming</option><option value="EXPIRED">Expired</option>
+            </select></div>
+          <div class="col-md-2"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="filter.shipmentType" (change)="load()">
+              <option value="">All</option><option *ngFor="let s of shipmentTypes" [value]="s">{{ label(s) }}</option>
+            </select></div>
+          <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-sm btn-primary" type="button" (click)="load()"><i class="ri-search-line me-1"></i>Search</button>
+            <button class="btn btn-sm btn-light" type="button" (click)="clearFilters()">Clear</button>
+            <button class="btn btn-sm btn-success-light ms-auto" type="button" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card custom-card">
+      <div class="card-header"><div class="card-title">{{ rows.length }} Contracts</div></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table text-nowrap align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th>S.No</th><th>Contract No</th><th>Customer</th><th>Shipment Type</th><th>Route</th><th>Valid From</th><th>Valid To</th><th>Validity</th><th class="text-center">Rates</th><th>Created By</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading"><td colspan="11" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>
+              <ng-container *ngIf="!isLoading">
+                <tr *ngFor="let c of rows; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td><a href="javascript:void(0)" class="fw-semibold" (click)="openEdit(c)">{{ c.contractNo }}</a>
+                    <div class="fs-11 text-muted" *ngIf="c.contractName">{{ c.contractName }}</div></td>
+                  <td>{{ c.company || 'ANY CUSTOMER' }}</td>
+                  <td>{{ c.shipmentType ? label(c.shipmentType) : 'ANY' }}</td>
+                  <td>{{ c.originPort || 'ANY' }} → {{ c.destinationPort || 'ANY' }}</td>
+                  <td>{{ c.validFrom | date:'dd-MM-yyyy' }}</td>
+                  <td>{{ c.validTo | date:'dd-MM-yyyy' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{ 'bg-success-transparent': c.validity === 'ACTIVE', 'bg-info-transparent': c.validity === 'UPCOMING', 'bg-danger-transparent': c.validity === 'EXPIRED' }">{{ c.validity }}</span>
+                    <div class="fs-11 text-muted">{{ daysNote(c) }}</div>
+                  </td>
+                  <td class="text-center">{{ c.lines?.length || 0 }}</td>
+                  <td>{{ c.createdByName }}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-icon btn-sm btn-success-transparent rounded-pill" type="button" (click)="openEdit(c)" title="Edit"><i class="ri-edit-line"></i></button>
+                      <button class="btn btn-icon btn-sm btn-warning-transparent rounded-pill" type="button" (click)="openEdit(c, true)" title="New contract with the same rates for the next period"><i class="ri-refresh-line"></i></button>
+                      <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" (click)="askDelete(c)" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!rows.length"><td colspan="11" class="text-center text-muted py-4">No contracts found</td></tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Add / Edit ═════════════ -->
+<div class="modal fade" id="contractModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered" style="max-width: 1400px;" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title text-uppercase">{{ edit.id ? 'Edit Contract ' + edit.contractNo : 'New Contract' }}</h6>
+        <button type="button" class="btn-close" (click)="close()"></button>
+      </div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <div class="col-md-3"><label class="form-label">Contract Name</label>
+            <input class="form-control form-control-sm" [(ngModel)]="edit.contractName" placeholder="e.g. KPT GULF RATES Q4"></div>
+          <div class="col-md-3"><label class="form-label">Customer</label>
+            <app-company-picker [(ngModel)]="edit.company" [companies]="companies" [showAdd]="false" placeholder="Blank = any customer"></app-company-picker></div>
+          <div class="col-md-2"><label class="form-label">Shipment Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="edit.shipmentType">
+              <option value="">ANY</option><option *ngFor="let s of shipmentTypes" [value]="s">{{ label(s) }}</option>
+            </select></div>
+          <div class="col-md-2"><label class="form-label">Origin Port</label>
+            <app-port-picker [(ngModel)]="edit.originPort" [mode]="(edit.shipmentType || '').includes('AIR') ? 'air' : 'sea'" placeholder="Blank = any"></app-port-picker></div>
+          <div class="col-md-2"><label class="form-label">Destination Port</label>
+            <app-port-picker [(ngModel)]="edit.destinationPort" [mode]="(edit.shipmentType || '').includes('AIR') ? 'air' : 'sea'" placeholder="Blank = any"></app-port-picker></div>
+
+          <div class="col-md-3"><label class="form-label">Liner</label>
+            <app-company-picker [(ngModel)]="edit.liner" [companies]="companiesOf('LINER')" [showAdd]="false" placeholder="Select Liner"></app-company-picker></div>
+          <div class="col-md-2"><label class="form-label">Valid From <span class="text-danger">*</span></label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="edit.validFrom"></div>
+          <div class="col-md-2"><label class="form-label">Valid To <span class="text-danger">*</span></label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="edit.validTo" [min]="edit.validFrom"></div>
+          <div class="col-md-5"><label class="form-label">Period</label>
+            <div class="d-flex gap-1 align-items-center flex-wrap">
+              <button type="button" class="btn btn-sm btn-light" (click)="setPeriod(1)">1 month</button>
+              <button type="button" class="btn btn-sm btn-light" (click)="setPeriod(3)">3 months</button>
+              <button type="button" class="btn btn-sm btn-light" (click)="setPeriod(6)">6 months</button>
+              <button type="button" class="btn btn-sm btn-light" (click)="setPeriod(12)">1 year</button>
+              <span class="ms-2 fs-12" [class.text-danger]="periodDays <= 0" [class.text-muted]="periodDays > 0">
+                {{ periodDays > 0 ? periodDays + ' days' : 'Valid To is before Valid From' }}</span>
+            </div></div>
+          <div class="col-md-12"><label class="form-label">Remarks</label>
+            <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="edit.remarks"></textarea></div>
+        </div>
+
+        <div class="d-flex align-items-center mt-4 mb-2">
+          <h6 class="mb-0">Rate Lines</h6>
+          <button class="btn btn-sm btn-success ms-auto" type="button" (click)="addLine()"><i class="ri-add-circle-line me-1"></i>Add Line</button>
+        </div>
+        <div class="table-responsive ct-lines">
+          <table class="table table-bordered align-middle mb-0">
+            <thead class="table-primary">
+              <tr><th>#</th><th>Charge Type *</th><th>Description</th><th>Unit</th><th>Container</th><th>Currency</th>
+                  <th class="text-end">Buying Rate</th><th class="text-end">Selling Rate</th><th class="text-end">Margin</th><th>GST %</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let l of edit.lines; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td style="min-width:210px">
+                  <div class="input-group input-group-sm">
+                    <select class="form-select form-select-sm" [ngModel]="l.chargeType" (ngModelChange)="onChargeTypeName(l, $event)">
+                      <option value="">--SELECT--</option>
+                      <option *ngIf="l.chargeType && !isKnownChargeType(l.chargeType)" [value]="l.chargeType">{{ l.chargeType }}</option>
+                      <option *ngFor="let t of chargeTypes" [value]="t.chargeName">{{ t.chargeName }}</option>
+                    </select>
+                    <button class="btn btn-primary-light" type="button" title="Add charge type" (click)="openAddChargeType(l)"><i class="ri-add-line"></i></button>
+                  </div></td>
+                <td style="min-width:170px"><input class="form-control form-control-sm" [(ngModel)]="l.chargeDescription"></td>
+                <td><select class="form-select form-select-sm" [(ngModel)]="l.unit"><option *ngIf="!hasUnit(l.unit)" [value]="l.unit">{{ l.unit }}</option><option *ngFor="let u of units" [value]="u">{{ u }}</option></select></td>
+                <td><select class="form-select form-select-sm" [(ngModel)]="l.containerType" [disabled]="l.unit !== 'CONTAINER'">
+                  <option value="">ALL</option><option *ngFor="let c of containerTypes" [value]="c">{{ c }}</option></select></td>
+                <td><select class="form-select form-select-sm" [(ngModel)]="l.currency"><option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="l.buyingRate"></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="l.sellingRate"></td>
+                <td class="text-end" [class.text-danger]="margin(l) < 0">{{ margin(l) | number:'1.2-2' }}</td>
+                <td style="min-width:110px"><div class="input-group input-group-sm">
+                  <span class="input-group-text"><input class="form-check-input m-0" type="checkbox" [(ngModel)]="l.gst" title="GST applicable"></span>
+                  <input type="number" class="form-control" [(ngModel)]="l.gstPer" [disabled]="!l.gst"></div></td>
+                <td class="text-nowrap">
+                  <button class="btn btn-icon btn-sm btn-info-transparent rounded-pill me-1" type="button" title="Copy line" (click)="copyLine(i)"><i class="ri-file-copy-line"></i></button>
+                  <button class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" type="button" title="Remove" (click)="removeLine(i)"><i class="ri-close-line"></i></button>
+                </td>
+              </tr>
+              <tr *ngIf="!edit.lines?.length"><td colspan="11" class="text-center text-muted">No rate lines — click Add Line</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fs-12 text-muted mt-2">
+          Leave Customer, Shipment Type or a port blank to make the contract apply to any. Quotations only see a contract on dates between Valid From and Valid To.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="isSaving" (click)="save()"><i class="ri-save-line me-1"></i>{{ isSaving ? 'Saving…' : 'Save' }}</button>
+        <button class="btn btn-sm btn-danger-light" type="button" (click)="close()"><i class="ri-close-circle-line me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Quick add charge type (same list as Export / Import Booking) ═════════════ -->
+<div class="modal fade" id="ctQuickModal" data-bs-backdrop="static" style="z-index:1065">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">ADD CHARGE TYPE</h6><button type="button" class="btn-close" (click)="closeAddChargeType()"></button></div>
+      <div class="modal-body text-start">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label">Charge Name <span class="text-danger">*</span></label>
+            <input class="form-control form-control-sm" [(ngModel)]="ctNew.chargeName" (ngModelChange)="ctNew.chargeName = ($event || '').toUpperCase()" placeholder="e.g. OCEAN FREIGHT"></div>
+          <div class="col-md-6"><label class="form-label">Default Rate</label>
+            <input type="number" class="form-control form-control-sm" [(ngModel)]="ctNew.defaultRate" placeholder="Standard rate"></div>
+          <div class="col-md-6"><label class="form-label">Currency</label>
+            <select class="form-select form-select-sm" [(ngModel)]="ctNew.currency"><option *ngFor="let c of currencies" [value]="c">{{ c }}</option></select></div>
+          <div class="col-md-6"><label class="form-label">GST</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text"><input class="form-check-input m-0" type="checkbox" [(ngModel)]="ctNew.gstApplicable"></span>
+              <input type="number" class="form-control" [(ngModel)]="ctNew.gstPercent" [disabled]="!ctNew.gstApplicable" placeholder="%"></div></div>
+          <div class="col-md-6"><label class="form-label">Payable By</label>
+            <select class="form-select form-select-sm" [(ngModel)]="ctNew.payableBy"><option value="S">S</option><option value="B">B</option></select></div>
+        </div>
+        <div class="fs-11 text-muted mt-2">Added to the charge type list used by Export / Import Booking. Default Rate is the standard rate a contract discount is shown against.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="ctSaving" (click)="saveAddChargeType()"><i class="ri-save-line me-1"></i>{{ ctSaving ? 'Saving…' : 'Save' }}</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeAddChargeType()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ Delete ═════════════ -->
+<div class="modal fade" id="contractDeleteModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Delete Contract</h6><button type="button" class="btn-close" (click)="closeDelete()"></button></div>
+      <div class="modal-body text-start">Delete contract <b>{{ deleting?.contractNo }}</b>{{ deleting?.company ? ' (' + deleting?.company + ')' : '' }}? Quotations that already took its rates keep them.</div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-danger" type="button" (click)="confirmDelete()">Delete</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeDelete()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

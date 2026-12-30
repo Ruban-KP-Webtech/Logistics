@@ -1,0 +1,15 @@
+// Masters → shared list / add / edit screen
+
+.mc-cell { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+
+#masterModal .form-label { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+
+// Shipment Type ticks: a compact grid
+.mc-checks {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px;
+  border: 1px solid var(--default-border, #dee2e6); border-radius: 0.35rem; padding: 10px 12px;
+}
+.mc-checks .form-check { margin: 0; font-size: 12.5px; }
+.mc-checks .mc-all { grid-column: 1 / -1; font-weight: 600; border-bottom: 1px dashed var(--default-border, #dee2e6); padding-bottom: 4px; }
+
+#masterDeleteModal { z-index: 1065; }

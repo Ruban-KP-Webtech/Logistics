@@ -1,0 +1,16 @@
+.hdsaegr {
+    cursor : pointer ;
+}
+
+// "close the sidebar" tip, bottom-right
+.sidebar-tip {
+  position: fixed; right: 20px; bottom: 20px; z-index: 1040; max-width: 560px;
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px;
+  background: var(--custom-white, #fff); border: 1px solid rgba(var(--primary-rgb, 1, 104, 221), .25);
+  border-left: 4px solid rgb(var(--primary-rgb, 1, 104, 221)); border-radius: 10px;
+  animation: sidebarTipIn .3s ease-out;
+}
+.sidebar-tip-icon { font-size: 22px; color: rgb(var(--primary-rgb, 1, 104, 221)); }
+.sidebar-tip-text { font-size: 13px; line-height: 1.3; }
+.sidebar-tip .btn { white-space: nowrap; }
+@keyframes sidebarTipIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

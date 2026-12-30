@@ -1,0 +1,150 @@
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link  {
+    background-color : var(--primary-color) !important;
+}
+
+
+.col-lg-6.fdrhge {
+    border-inline: 1px solid var(--default-border) !important;
+    margin: 10px;
+    width: 48%;
+}
+
+
+.fyjyj {
+    background-color : var(--primary-color) !important;
+    margin-left: 5px;
+}
+
+/* Stacked modal (Add Option / Call Activity opening over Lead modal) */
+#addMasterModal .modal-content,
+#callActivityModal .modal-content {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+}
+
+/* keep the top modal above the lead modal's backdrop */
+#addMasterModal,
+#callActivityModal {
+  z-index: 1065;
+}
+
+
+.egrer {
+    cursor: not-allowed;
+}
+
+
+.nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active { 
+      color: #fff;
+      background-color : var(--primary-color) !important;
+}
+
+/* Stacked modals in Export Booking (Shipping Bill / Container / CBM / Vessel open over the booking modal) */
+#sbModal .modal-content,
+#invModal .modal-content,
+#transportModal .modal-content,
+#tsModal .modal-content,
+#createBillModal .modal-content,
+#cancelBookingModal .modal-content,
+#purchaseModal .modal-content,
+#voucherModal .modal-content,
+#expChargeTypeModal .modal-content,
+#contModal .modal-content,
+#cbmModal .modal-content,
+#chargeModal .modal-content,
+#nocModal .modal-content,
+#addOptionModal .modal-content,
+#bkContractModal .modal-content,
+#vesselModal .modal-content {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+}
+
+/* keep the top modal above the booking modal's backdrop */
+#sbModal,
+#nocModal,
+#invModal,
+#transportModal,
+#tsModal,
+#createBillModal,
+#cancelBookingModal,
+#purchaseModal,
+#voucherModal,
+#expChargeTypeModal,
+#contModal,
+#cbmModal,
+#chargeModal,
+#addOptionModal,
+#bkContractModal,
+#vesselModal {
+  z-index: 1065;
+}
+
+
+
+
+.input-group .select2-container { flex: 1 1 auto; width: 1% !important; }
+
+
+#cbmModal .modal-dialog {
+  max-width: min(1500px, 96vw);
+}
+
+
+#bookingModal .modal-dialog {
+  max-width: min(1500px, 96vw);
+}
+
+
+#bkContractModal .modal-dialog,
+#cbmModal .modal-dialog {
+  max-width: min(1400px, 96vw);
+}
+
+/* Rate tab → Invoices Mandatory multi-select */
+.inv-type-dd .form-select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-type-panel {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+  z-index: 1080; margin: 0;
+}
+.inv-type-list { max-height: 240px; overflow-y: auto; }
+.inv-type-item { cursor: pointer; }
+.inv-type-item:hover { background: var(--primary01, rgba(0, 0, 0, 0.04)); }
+
+/* Charge Type popup can open over the Purchase popup → keep it on top */
+#expChargeTypeModal { z-index: 1075 !important; }
+
+
+.charge-grid { min-width: 1900px; }
+.charge-grid td, .charge-grid th { padding: .6rem .75rem; }
+.charge-grid .form-control-sm,
+.charge-grid .form-select-sm { min-height: 36px; padding: .3rem .6rem; }
+
+
+#vesselModal .modal-dialog,
+#chargeModal .modal-dialog {
+    max-width: min(700px, 96vw);
+}
+
+
+
+#invModal .modal-dialog,
+#transportModal .modal-dialog,
+#tsModal .modal-dialog,
+#expChargeTypeModal .modal-dialog,
+#sbModal .modal-dialog {
+  max-width: min(900px, 96vw);
+}
+
+
+#voucherModal .modal-dialog,
+#contModal .modal-dialog {
+      max-width: min(1200px, 96vw);
+}
+
+
+#purchaseModal .modal-dialog {
+    max-width: min(1400px, 96vw);
+}

@@ -1,0 +1,14 @@
+<div class="page-tabs" *ngIf="tabs.tabs.length">
+  <div class="page-tabs-list">
+    <div *ngFor="let t of tabs.tabs; trackBy: trackKey" class="page-tab" [class.active]="t.key === tabs.activeKey"
+      (click)="tabs.go(t)" (auxclick)="onAux(t, $event)" [title]="t.label + (t.hint ? ' — ' + t.hint : '')" role="tab">
+      <i class="{{ t.icon }} page-tab-icon"></i>
+      <span class="page-tab-label">{{ t.label }}</span>
+      <span class="page-tab-hint" *ngIf="t.hint">{{ t.hint }}</span>
+      <button *ngIf="tabs.tabs.length > 1" type="button" class="page-tab-close" title="Close tab" (click)="tabs.close(t, $event)"><i class="ri-close-line"></i></button>
+    </div>
+  </div>
+  <button *ngIf="tabs.tabs.length > 1" type="button" class="btn btn-icon btn-sm btn-light rounded-pill page-tabs-others" title="Close other tabs" (click)="tabs.closeOthers()">
+    <i class="ri-close-circle-line"></i>
+  </button>
+</div>

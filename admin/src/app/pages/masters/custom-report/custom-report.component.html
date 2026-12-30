@@ -1,0 +1,299 @@
+<div class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h1 class="page-title fw-medium fs-18 mb-2">Custom Report</h1>
+        <nav><ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Masters</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Custom Report</li>
+        </ol></nav>
+      </div>
+      <span class="badge bg-primary-transparent"><i class="ri-shield-user-line me-1"></i>Admins only</span>
+    </div>
+
+    <!-- ═════════════ Toolbar: what to report on ═════════════ -->
+    <div class="card custom-card rb-toolbar">
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-xxl-2 col-lg-4 col-md-6">
+            <label class="form-label">Saved Report</label>
+            <select class="form-select form-select-sm" [(ngModel)]="savedId" (ngModelChange)="openSaved()">
+              <option [ngValue]="null">— New report —</option>
+              <option *ngFor="let s of saved" [ngValue]="s.id">{{ s.name }}</option>
+            </select>
+          </div>
+          <div class="col-xxl-2 col-lg-4 col-md-6">
+            <label class="form-label">Data Source <span class="text-danger">*</span></label>
+            <select class="form-select form-select-sm" [(ngModel)]="source" (ngModelChange)="onSource()">
+              <option value="">---SELECT---</option>
+              <option *ngFor="let s of sources" [value]="s.key">{{ s.label }}</option>
+            </select>
+          </div>
+          <div class="col-xxl-2 col-lg-4 col-md-6">
+            <label class="form-label">Employee</label>
+            <select class="form-select form-select-sm" [(ngModel)]="employee" [disabled]="!source">
+              <option value="">All employees</option>
+              <option *ngFor="let e of employees" [value]="e.name">{{ e.name }}</option>
+            </select>
+          </div>
+          <div class="col-xxl-5 col-lg-8">
+            <label class="form-label">Date Range</label>
+            <div class="rb-daterow">
+              <select class="form-select form-select-sm rb-datefield" [(ngModel)]="dateField" [disabled]="!source">
+                <option value="">Any date</option>
+                <option *ngFor="let c of dateCols" [value]="c.key">{{ c.label }}</option>
+              </select>
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="dateFrom" [disabled]="!dateField" title="From">
+              <span class="text-muted">to</span>
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="dateTo" [disabled]="!dateField" title="To">
+              <div class="dropdown">
+                <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" [disabled]="!dateField" title="Quick ranges"><i class="ri-calendar-2-line"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="javascript:void(0)" (click)="preset('month')">This month</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" (click)="preset('lastMonth')">Last month</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" (click)="preset('fy')">This financial year</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" (click)="preset('lastFy')">Last financial year</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" (click)="preset('clear')">Clear dates</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-xxl-1 col-lg-4 d-flex">
+            <button class="btn btn-sm btn-primary flex-fill" type="button" [disabled]="running || !source" (click)="run()">
+              <i class="ri-play-fill me-1"></i>{{ running ? 'Running…' : 'Run' }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- empty state -->
+    <div class="card custom-card" *ngIf="!source">
+      <div class="card-body text-center text-muted py-5">
+        <i class="ri-bar-chart-box-line rb-empty-icon d-block mb-2"></i>
+        <div class="fw-semibold mb-1">Pick a Data Source to start, or open a Saved Report</div>
+        <div class="fs-12">Bookings · Bills · Profit per Booking · Leads · Enquiries · Quotations</div>
+      </div>
+    </div>
+
+    <!-- ═════════════ Set-up: columns / filters / group ═════════════ -->
+    <div class="card custom-card" *ngIf="source">
+      <div class="card-header rb-setup-head">
+        <ul class="nav nav-pills rb-pills" *ngIf="showSetup">
+          <li class="nav-item"><a class="nav-link" href="javascript:void(0)" [class.active]="panel === 'columns'" (click)="panel = 'columns'">
+            <i class="ri-layout-column-line me-1"></i>Columns <span class="badge rounded-pill bg-light text-dark ms-1">{{ picked.length }}</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="javascript:void(0)" [class.active]="panel === 'filters'" (click)="panel = 'filters'">
+            <i class="ri-filter-3-line me-1"></i>Filters <span class="badge rounded-pill bg-light text-dark ms-1" *ngIf="activeFilterCount">{{ activeFilterCount }}</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="javascript:void(0)" [class.active]="panel === 'group'" (click)="panel = 'group'">
+            <i class="ri-stack-line me-1"></i>Group &amp; Totals <span class="badge rounded-pill bg-light text-dark ms-1" *ngIf="groupBy">1</span></a></li>
+        </ul>
+        <div *ngIf="!showSetup" class="text-muted fs-12 text-truncate"><i class="ri-settings-3-line me-1"></i>{{ summary }}</div>
+        <div class="ms-auto d-flex gap-2 flex-shrink-0">
+          <button class="btn btn-sm btn-outline-primary" type="button" (click)="groupByEmployee()" [disabled]="!colOf('employee')" title="Group the report by employee">
+            <i class="ri-team-line me-1"></i>Employee-wise</button>
+          <button class="btn btn-sm btn-light" type="button" (click)="showSetup = !showSetup">
+            <i [class]="showSetup ? 'ri-arrow-up-s-line' : 'ri-equalizer-line'" class="me-1"></i>{{ showSetup ? 'Hide set-up' : 'Customize' }}</button>
+        </div>
+      </div>
+
+      <div class="card-body" *ngIf="showSetup">
+        <div *ngIf="loadingCols" class="text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Reading the data…</div>
+        <div *ngIf="!loadingCols && !allCols.length" class="text-muted py-3">There is no data in this source yet.</div>
+
+        <ng-container *ngIf="!loadingCols && allCols.length">
+          <!-- COLUMNS -->
+          <div *ngIf="panel === 'columns'" class="row g-4">
+            <div class="col-lg-8">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="input-group input-group-sm" style="max-width:300px">
+                  <span class="input-group-text"><i class="ri-search-line"></i></span>
+                  <input class="form-control" placeholder="Find a column" [(ngModel)]="colSearch">
+                </div>
+                <button class="btn btn-sm btn-light" type="button" (click)="pickAll(true)">Tick all{{ colSearch ? ' shown' : '' }}</button>
+                <button class="btn btn-sm btn-light" type="button" (click)="pickAll(false)">Clear{{ colSearch ? ' shown' : '' }}</button>
+                <span class="ms-auto fs-12 text-muted">{{ allCols.length }} columns available</span>
+              </div>
+              <div class="rb-colgrid">
+                <label class="rb-col" *ngFor="let c of shownCols" [class.on]="isPicked(c.key)">
+                  <input class="form-check-input" type="checkbox" [checked]="isPicked(c.key)" (change)="togglePick(c.key)">
+                  <span class="rb-col-name" [title]="c.label">{{ c.label }}</span>
+                  <span class="rb-type" [class.num]="c.type === 'number'" [class.dt]="c.type === 'date'">{{ c.type === 'number' ? '123' : c.type === 'date' ? 'DATE' : 'ABC' }}</span>
+                </label>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="rb-order-box">
+                <div class="rb-sub-title">Order in the report</div>
+                <div class="rb-order" *ngFor="let k of picked; let i = index">
+                  <span class="rb-n">{{ i + 1 }}</span>
+                  <span class="flex-fill text-truncate" [title]="labelOf(k)">{{ labelOf(k) }}</span>
+                  <button class="rb-ico" type="button" [disabled]="i === 0" (click)="move(i, -1)" title="Move up"><i class="ri-arrow-up-s-line"></i></button>
+                  <button class="rb-ico" type="button" [disabled]="i === picked.length - 1" (click)="move(i, 1)" title="Move down"><i class="ri-arrow-down-s-line"></i></button>
+                  <button class="rb-ico del" type="button" (click)="togglePick(k)" title="Remove"><i class="ri-close-line"></i></button>
+                </div>
+                <div *ngIf="!picked.length" class="text-muted fs-12 p-3 text-center">Tick columns on the left</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FILTERS -->
+          <div *ngIf="panel === 'filters'">
+            <div *ngIf="!filters.length" class="text-muted fs-13 mb-3">No filters — every row is included. Use filters to keep only the rows you need, e.g. <i>Shipment Type contains AIR</i> or <i>Margin &lt; 0</i>.</div>
+            <div class="rb-filter" *ngFor="let f of filters; let i = index">
+              <span class="rb-where">{{ i === 0 ? 'Where' : 'and' }}</span>
+              <select class="form-select form-select-sm rb-f-field" [(ngModel)]="f.field" (ngModelChange)="fixOp(f)">
+                <option *ngFor="let c of allCols" [value]="c.key">{{ c.label }}</option></select>
+              <select class="form-select form-select-sm rb-f-op" [(ngModel)]="f.op">
+                <option *ngFor="let o of opsFor(f)" [value]="o.op">{{ o.label }}</option></select>
+              <ng-container *ngIf="needsValue(f)">
+                <input class="form-control form-control-sm rb-f-val" [type]="inputType(f)" [(ngModel)]="f.value" [placeholder]="f.op === 'in' ? 'A, B, C' : 'value'">
+                <ng-container *ngIf="f.op === 'between'"><span class="text-muted">and</span>
+                  <input class="form-control form-control-sm rb-f-val" [type]="inputType(f)" [(ngModel)]="f.value2"></ng-container>
+              </ng-container>
+              <button class="rb-ico del" type="button" (click)="removeFilter(i)" title="Remove filter"><i class="ri-delete-bin-line"></i></button>
+            </div>
+            <button class="btn btn-sm btn-success-light" type="button" (click)="addFilter()"><i class="ri-add-line me-1"></i>Add filter</button>
+          </div>
+
+          <!-- GROUP -->
+          <div *ngIf="panel === 'group'" class="row g-4">
+            <div class="col-md-4">
+              <label class="form-label">Group rows by</label>
+              <select class="form-select form-select-sm" [(ngModel)]="groupBy">
+                <option value="">(no grouping — one line per record)</option>
+                <option *ngFor="let k of picked" [value]="k">{{ labelOf(k) }}</option></select>
+              <div class="fs-12 text-muted mt-2">Gives one line per value with a count — e.g. group by <b>Employee</b> for employee-wise totals.</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Add up these columns</label>
+              <div *ngIf="!numberPicked.length" class="text-muted fs-12">No number columns are ticked. Tick e.g. Gross Wt, Total Amount or Margin under Columns.</div>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="rb-chip" *ngFor="let k of numberPicked" [class.on]="sumKeys.includes(k)">
+                  <input class="form-check-input" type="checkbox" [checked]="sumKeys.includes(k)" (change)="toggleSum(k)"> {{ labelOf(k) }}
+                </label>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="card-footer d-flex flex-wrap gap-2" *ngIf="showSetup && allCols.length">
+        <button class="btn btn-sm btn-primary" type="button" [disabled]="running" (click)="run()"><i class="ri-play-fill me-1"></i>{{ running ? 'Running…' : 'Run Report' }}</button>
+        <button class="btn btn-sm btn-primary-light" type="button" (click)="openSave(false)"><i class="ri-save-line me-1"></i>{{ savedId ? 'Save' : 'Save Report' }}</button>
+        <button class="btn btn-sm btn-primary-light" type="button" *ngIf="savedId" (click)="openSave(true)"><i class="ri-file-copy-line me-1"></i>Save As</button>
+        <button class="btn btn-sm btn-danger-light ms-auto" type="button" *ngIf="savedId" (click)="askDelete()"><i class="ri-delete-bin-line me-1"></i>Delete Report</button>
+      </div>
+    </div>
+
+    <!-- ═════════════ Results ═════════════ -->
+    <div class="card custom-card" *ngIf="ran && source">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <div>
+          <div class="card-title mb-0">{{ savedName || sourceInfo?.label }}</div>
+          <div class="fs-12 text-muted">{{ total | number }} row{{ total === 1 ? '' : 's' }}<span *ngIf="employee"> · {{ employee }}</span><span *ngIf="groupBy"> · {{ groups.length }} group{{ groups.length === 1 ? '' : 's' }} by {{ labelOf(groupBy) }}</span></div>
+        </div>
+        <span *ngIf="truncated" class="badge bg-warning-transparent">Showing the first {{ rows.length | number }} — add filters to narrow it down</span>
+        <div class="ms-auto d-flex gap-2 align-items-center">
+          <label class="form-check form-switch mb-0" *ngIf="groupBy"><input class="form-check-input" type="checkbox" [(ngModel)]="showDetail"><span class="form-check-label fs-12">Show records</span></label>
+          <button class="btn btn-sm btn-light" type="button" (click)="run(true)" title="Read the latest data again"><i class="ri-refresh-line"></i></button>
+          <button class="btn btn-sm btn-success" type="button" [disabled]="!rows.length" (click)="exportExcel()"><i class="ri-file-excel-2-line me-1"></i>Excel</button>
+        </div>
+      </div>
+
+      <!-- totals strip -->
+      <div class="rb-kpis" *ngIf="rows.length && sumCols.length">
+        <div class="rb-kpi"><div class="rb-kpi-l">Records</div><div class="rb-kpi-v">{{ rows.length | number }}</div></div>
+        <div class="rb-kpi" *ngFor="let c of sumCols"><div class="rb-kpi-l">{{ c.label }}</div><div class="rb-kpi-v">{{ money(totalOf(c.key)) }}</div></div>
+      </div>
+
+      <div class="card-body p-0">
+        <div *ngIf="!rows.length" class="text-center text-muted py-5"><i class="ri-inbox-line fs-2 d-block mb-1"></i>No rows match this report.</div>
+
+        <!-- grouped -->
+        <div class="table-responsive" *ngIf="rows.length && groupBy">
+          <table class="table table-hover align-middle mb-0 text-nowrap rb-table">
+            <thead><tr>
+              <th>{{ labelOf(groupBy) }}</th><th class="text-end">Records</th>
+              <th *ngFor="let c of sumCols" class="text-end">{{ c.label }}</th>
+            </tr></thead>
+            <tbody>
+              <ng-container *ngFor="let g of groups">
+                <tr class="rb-group"><td class="fw-semibold">{{ g.value }}</td><td class="text-end">{{ g.count }}</td>
+                  <td *ngFor="let c of sumCols" class="text-end">{{ money(g.sums[c.key]) }}</td></tr>
+                <tr *ngIf="showDetail"><td [attr.colspan]="2 + sumCols.length" class="p-0">
+                  <div class="table-responsive"><table class="table table-sm mb-0 rb-sub"><thead><tr><th *ngFor="let c of resultCols" [class.text-end]="c.type === 'number'">{{ c.label }}</th></tr></thead>
+                    <tbody><tr *ngFor="let r of g.rows"><td *ngFor="let c of resultCols" [class.text-end]="c.type === 'number'">{{ cellText(r, c) }}</td></tr></tbody></table></div>
+                </td></tr>
+              </ng-container>
+              <tr class="rb-total"><td>Total</td><td class="text-end">{{ rows.length }}</td><td *ngFor="let c of sumCols" class="text-end">{{ money(totalOf(c.key)) }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- flat -->
+        <ng-container *ngIf="rows.length && !groupBy">
+          <div class="table-responsive rb-scroll">
+            <table class="table table-hover align-middle mb-0 text-nowrap rb-table">
+              <thead><tr>
+                <th class="rb-num">#</th>
+                <th *ngFor="let c of resultCols" (click)="sortBy(c.key)" class="rb-sort" [class.text-end]="c.type === 'number'" [class.sorted]="sortKey === c.key" title="Sort">
+                  {{ c.label }}<i class="ms-1" [class]="sortKey !== c.key ? 'ri-arrow-up-down-line rb-sort-i' : (sortDir === 'asc' ? 'ri-arrow-up-line' : 'ri-arrow-down-line')"></i></th>
+              </tr></thead>
+              <tbody>
+                <tr *ngFor="let r of pagedRows; let i = index">
+                  <td class="rb-num">{{ (page - 1) * pageSize + i + 1 }}</td>
+                  <td *ngFor="let c of resultCols" [class.text-end]="c.type === 'number'" class="rb-cell" [title]="r[c.key]">{{ cellText(r, c) }}</td>
+                </tr>
+                <tr class="rb-total" *ngIf="sumCols.length">
+                  <td class="rb-num"></td>
+                  <td *ngFor="let c of resultCols; let ci = index" [class.text-end]="c.type === 'number'">{{ isSum(c.key) ? money(totalOf(c.key)) : (ci === 0 ? 'Total' : '') }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer d-flex align-items-center flex-wrap gap-2" *ngIf="rows.length > pageSize">
+            <div class="fs-12 text-muted">Rows {{ (page - 1) * pageSize + 1 }}–{{ page * pageSize > rows.length ? rows.length : page * pageSize }} of {{ rows.length | number }}</div>
+            <nav class="ms-auto pagination-style-4"><ul class="pagination mb-0">
+              <li class="page-item" [class.disabled]="page === 1"><a class="page-link" href="javascript:void(0)" (click)="go(page - 1)">Prev</a></li>
+              <li class="page-item active"><a class="page-link" href="javascript:void(0)">{{ page }} / {{ totalPages }}</a></li>
+              <li class="page-item" [class.disabled]="page === totalPages"><a class="page-link" href="javascript:void(0)" (click)="go(page + 1)">Next</a></li>
+            </ul></nav>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save -->
+<div class="modal fade" id="reportSaveModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">{{ saveAsNew ? 'Save as a new report' : 'Save report' }}</h6><button type="button" class="btn-close" (click)="closeSave()"></button></div>
+      <div class="modal-body text-start">
+        <label class="form-label">Report name <span class="text-danger">*</span></label>
+        <input class="form-control form-control-sm" [(ngModel)]="saveName" (keyup.enter)="save()" placeholder="e.g. Monthly export profit">
+        <div class="text-muted fs-11 mt-2">Saves the source, employee, date range, columns and order, filters and grouping. Every admin can open it.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-primary" type="button" (click)="save()"><i class="ri-save-line me-1"></i>Save</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeSave()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete -->
+<div class="modal fade" id="reportDeleteModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title">Delete report</h6><button type="button" class="btn-close" (click)="closeDelete()"></button></div>
+      <div class="modal-body text-start">Delete the saved report <b>{{ savedName }}</b>? The data itself is not touched.</div>
+      <div class="modal-footer">
+        <button class="btn btn-sm btn-danger" type="button" (click)="confirmDelete()">Delete</button>
+        <button class="btn btn-sm btn-light" type="button" (click)="closeDelete()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

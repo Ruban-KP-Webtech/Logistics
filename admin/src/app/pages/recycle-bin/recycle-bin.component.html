@@ -1,0 +1,159 @@
+<!-- Loader -->
+<div id="loader" *ngIf="isLoading">
+  <img src="../assets/media/loader.svg" alt="Loading...">
+</div>
+
+<div *ngIf="!isLoading" class="main-content app-content">
+  <div class="container-fluid" style="padding: 20px 40px;">
+
+    <div class="row">
+      <div class="card custom-card">
+
+
+
+        <div class="card-header justify-content-between">
+          <div class="card-title"> <i class="ri-delete-bin-6-line me-2"></i>Recycle Bin </div>
+          <div class="d-flex gap-2 flex-wrap w-50">
+
+         <div style="min-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search..."
+                   style="min-width: 220px;" [(ngModel)]="config.search" (keyup)="loadBin(false)">
+          </div>
+
+            <div class="flex-grow-1" style="min-width: 150px;">
+             <select class="form-select form-select-sm"
+                    [(ngModel)]="config.module" (change)="loadBin(false)">
+              <option *ngFor="let m of modules" [value]="m.key">{{ m.label }}</option>
+             </select>
+            </div>
+
+            <!-- <button (click)="clearFilters()" class="btn btn-sm btn-warning-light">Clear</button> -->
+            <button (click)="openEmpty()" class="btn btn-sm btn-danger" [disabled]="!items.length">
+              <i class="ri-delete-bin-line me-1 align-middle"></i>Empty Bin
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table text-nowrap">
+              <thead class="table-primary">
+                <tr>
+                  <th width="10">S.No</th>
+                  <th>Module</th>
+                  <th>Item</th>
+                  <th>Details</th>
+                  <th>Deleted On</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let x of items; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>
+                    <span class="badge"
+                          [ngClass]="{
+                            'bg-primary-transparent':   x.module === 'LEAD',
+                            'bg-secondary-transparent': x.module === 'ENQUIRY',
+                            'bg-success-transparent':   x.module === 'QUOTATION',
+                            'bg-warning-transparent':   x.module === 'EXP_BOOKING',
+                            'bg-info-transparent':      x.module === 'COMPANY'
+                          }">{{ x.module }}</span>
+                  </td>
+                  <td class="fw-semibold">{{ x.title }}</td>
+                  <td class="text-muted">{{ x.subtitle }}</td>
+                  <td>{{ x.deletedAt | date:'dd-MM-yyyy HH:mm' }}</td>
+                  <td>
+                    <div class="hstack justify-content-center gap-2 fs-15">
+                      <button (click)="restore(x)" type="button"
+                              class="btn btn-icon btn-sm btn-success-transparent rounded-pill" title="Restore">
+                        <i class="ri-arrow-go-back-line"></i>
+                      </button>
+                      <button (click)="openPurge(x)" type="button"
+                              class="btn btn-icon btn-sm btn-danger-transparent rounded-pill" title="Delete permanently">
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!items.length">
+                  <td colspan="6" class="text-muted text-center py-4">
+                    <i class="ri-delete-bin-6-line d-block fs-1 mb-2 text-muted opacity-50"></i>
+                    Recycle bin is empty.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="d-flex align-items-center">
+            <div> Showing {{ items.length }} Entries of {{ config.totalItems }}
+              <i class="bi bi-arrow-right ms-2 fw-semibold"></i>
+            </div>
+            <div class="ms-auto">
+              <nav class="pagination-style-4">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="config.currentPage === 1"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage - 1)">Prev</a></li>
+                  <li *ngFor="let page of getPages()" class="page-item" [class.active]="page === config.currentPage"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(page)">{{ page }}</a></li>
+                  <li class="page-item" [class.disabled]="config.currentPage === getTotalPages()"><a class="page-link" href="javascript:void(0);" (click)="pageChanged(config.currentPage + 1)">Next</a></li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Purge (permanent delete) Modal -->
+<div class="modal fade" id="purgeModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"><i class="bi bi-x"></i></button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545"><path d="M0 0h24v24H0z" fill="none"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <h5>Delete Permanently</h5>
+            <p>This will permanently remove <strong>{{ target?.title }}</strong>. It cannot be recovered.</p>
+            <div>
+              <button (click)="cancelPurge()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmPurge()" class="btn btn-sm btn-danger m-1">Delete Forever</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Empty Bin Modal -->
+<div class="modal fade" id="emptyModal">
+  <div class="modal-dialog modal-dialog-centered text-center" role="document">
+    <div class="modal-content modal-content-demo">
+      <div class="card bg-white border-0">
+        <div class="alert custom-alert1 alert-danger">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"><i class="bi bi-x"></i></button>
+          <div class="text-center px-5 pb-0 svg-danger">
+            <svg class="custom-alert-icon" xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 24 24" width="1.5rem" fill="#dc3545"><path d="M0 0h24v24H0z" fill="none"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <h5>Empty Recycle Bin</h5>
+            <p>
+              Permanently delete <strong>all</strong> items
+              <span *ngIf="emptyModule"> in <strong>{{ emptyModule }}</strong></span>?
+              This cannot be undone.
+            </p>
+            <div>
+              <button (click)="cancelEmpty()" class="btn btn-sm btn-outline-secondary m-1">Cancel</button>
+              <button (click)="confirmEmpty()" class="btn btn-sm btn-danger m-1">Empty Bin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
